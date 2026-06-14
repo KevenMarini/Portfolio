@@ -78,21 +78,31 @@
     </nav>
 
     <main class="contact-container">
-        <span class="section-label" style="text-align: center;">Professional Profile</span>
-        <h2 class="section-title" style="text-align: center;">My <span>Resume.</span></h2>
+        <div class="resume-header reveal active" style="text-align: center; margin-bottom: 40px;">
+            <span class="section-label">Professional Profile</span>
+            <h2 class="section-title" style="margin-bottom: 15px;">My <span>Resume.</span></h2>
+            <p style="color: var(--text-secondary); max-width: 600px; margin: 0 auto; font-size: 1.1rem; line-height: 1.6;">Access a detailed overview of my education, technical toolkit, projects, and professional experience.</p>
+        </div>
 
-        <div class="card reveal active" style="text-align: center; max-width: 800px; width: 100%; padding: 40px 20px; margin-top: 40px; background: rgba(10, 10, 15, 0.6); border: 1px solid rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px); border-radius: 24px;">
+        <div class="reveal active" style="width: 100%; max-width: 900px; margin: 0 auto; text-align: center;">
             <div id="resume-content-wrapper">
-                <div class="info-icon" style="background: rgba(0, 242, 254, 0.1); border: 1px solid rgba(0, 242, 254, 0.2); margin: 0 auto 20px auto; width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; border-radius: 50%;">📄</div>
-                <h3 style="margin-bottom: 10px; font-size: 2rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">Resume</h3>
-                <p style="color: var(--text-secondary); margin-bottom: 30px; line-height: 1.6; font-size: 1.05rem; padding: 0 10px;">Access a detailed overview of my education, technical toolkit, projects, and professional experience.</p>
                 
-                <!-- Embedded Viewer (Hidden on mobile) -->
-                <iframe id="resume-preview" class="desktop-only-preview" style="width: 100%; height: 600px; border-radius: 8px; border: none; margin-bottom: 30px; display: none; background: transparent;"></iframe>
+                <!-- Premium Glassmorphism Iframe Wrapper (Hidden on mobile via class) -->
+                <div class="desktop-only-preview" style="position: relative; padding: 20px 20px 0 20px; background: rgba(5, 5, 10, 0.4); border: 1px solid rgba(0, 242, 254, 0.15); border-radius: 16px; box-shadow: 0 30px 60px rgba(0,0,0,0.6), 0 0 30px rgba(0, 242, 254, 0.05); backdrop-filter: blur(10px); margin-bottom: 40px; text-align: left;">
+                    <!-- Terminal-like header for the PDF -->
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 15px; padding-left: 5px;">
+                        <div style="width: 12px; height: 12px; border-radius: 50%; background: #ff5f56; box-shadow: 0 0 10px rgba(255, 95, 86, 0.4);"></div>
+                        <div style="width: 12px; height: 12px; border-radius: 50%; background: #ffbd2e; box-shadow: 0 0 10px rgba(255, 189, 46, 0.4);"></div>
+                        <div style="width: 12px; height: 12px; border-radius: 50%; background: #27c93f; box-shadow: 0 0 10px rgba(39, 201, 63, 0.4);"></div>
+                        <span style="margin-left: 10px; color: rgba(255,255,255,0.4); font-family: monospace; font-size: 0.85rem; letter-spacing: 1px;">keven_marini_resume.pdf</span>
+                    </div>
+                    <!-- Embedded Viewer -->
+                    <iframe id="resume-preview" style="width: 100%; height: 750px; border-radius: 8px 8px 0 0; border: none; display: none; background: #fff; box-shadow: inset 0 0 10px rgba(0,0,0,0.1);"></iframe>
+                </div>
 
-                <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
-                    <a id="resume-view-btn" href="#" target="_blank" class="btn-ghost" style="padding: 14px 28px; font-size: 0.95rem; border-radius: 8px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; display: none;">View Resume</a>
-                    <a id="resume-download-btn" href="#" download="Resume" class="btn-primary" style="padding: 14px 28px; font-size: 0.95rem; border-radius: 8px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; display: none;">Download Resume</a>
+                <div style="display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin-bottom: 20px;">
+                    <a id="resume-view-btn" href="#" target="_blank" class="btn-ghost" style="padding: 16px 36px; font-size: 0.95rem; border-radius: 50px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; display: none; border: 2px solid rgba(255,255,255,0.1);">Open in New Tab</a>
+                    <a id="resume-download-btn" href="#" download="Resume" class="btn-primary" style="padding: 16px 36px; font-size: 0.95rem; border-radius: 50px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; display: none; box-shadow: 0 0 20px rgba(0, 242, 254, 0.2);">Download PDF</a>
                 </div>
             </div>
             <p id="resume-unavailable-msg" style="color: var(--accent-pink); display: none; font-weight: 600;">Resume is currently unavailable.</p>
