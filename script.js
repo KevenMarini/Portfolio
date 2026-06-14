@@ -25,7 +25,7 @@
             if (!loaderText) {
                 loaderText = document.createElement('h2');
                 loaderText.className = 'loader-text';
-                loaderText.style = 'color: white; font-size: 1.8rem; margin-top: 25px; font-weight: 600; font-family: "Space Grotesk", sans-serif; letter-spacing: 1px; text-shadow: 0 0 20px rgba(0, 242, 254, 0.5);';
+                loaderText.style = 'color: white; font-size: 1.8rem; margin-top: 25px; font-weight: 600; font-family: "Space Grotesk", sans-serif; letter-spacing: 1px; text-shadow: 0 0 20px rgba(0, 242, 254, 0.5); transition: opacity 0.5s ease;';
                 preloader.appendChild(loaderText);
                 
                 preloader.style.display = 'flex';
@@ -35,6 +35,32 @@
             }
             
             loaderText.textContent = "Welcome, " + name;
+
+            // Cycle text if loading takes a while
+            const loadingMessages = [
+                "Welcome, " + name,
+                "Loading your experience...",
+                "Just a second...",
+                "Almost there..."
+            ];
+            let msgIndex = 0;
+            window.loadingTextInterval = setInterval(() => {
+                const currentLoader = document.querySelector('.loader-text');
+                if (!document.getElementById('global-preloader') || !currentLoader) {
+                    clearInterval(window.loadingTextInterval);
+                    return;
+                }
+                msgIndex++;
+                if (msgIndex < loadingMessages.length) {
+                    currentLoader.style.opacity = '0';
+                    setTimeout(() => {
+                        currentLoader.textContent = loadingMessages[msgIndex];
+                        currentLoader.style.opacity = '1';
+                    }, 500); // Wait for fade out
+                } else {
+                    clearInterval(window.loadingTextInterval);
+                }
+            }, 2000);
         }
     });
 })();
