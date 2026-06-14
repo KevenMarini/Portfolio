@@ -180,7 +180,7 @@ function renderProfile(p) {
 
         // Inject at the bottom of all pages (except the resume page itself)
         const mainElement = document.querySelector('body.portfolio-mode main');
-        const isResumePage = window.location.pathname.includes('resume.html');
+        const isResumePage = window.location.pathname.includes('/resume') || window.location.pathname.includes('resume.html');
         if (mainElement && !isResumePage && !document.getElementById('home-resume-section')) {
             const section = document.createElement('section');
             section.id = 'home-resume-section';
