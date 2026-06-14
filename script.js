@@ -1327,3 +1327,93 @@ window.openAchievementLightbox = function(e, achievementId, source, imageIdx) {
     document.body.appendChild(lb);
 };
 
+
+/* VISITOR TERMINAL LOGIC */
+window.proceedToHome = function() {
+    const transitionOverlay = document.getElementById('page-transition');
+    if(transitionOverlay) transitionOverlay.classList.add('active');
+    setTimeout(() => {
+        window.location.href = "/home";
+    }, 800);
+};
+
+const skipTerminalBtn = document.getElementById('skip-terminal-btn');
+if (skipTerminalBtn) {
+    skipTerminalBtn.addEventListener('click', window.proceedToHome);
+}
+
+window.visitorData = {
+    role: '',
+    context: '',
+    name: '',
+    pronoun: ''
+};
+
+window.nextStep = function(currentStep) {
+    const roleSelect = document.getElementById('visitor-role');
+    const contextInput = document.getElementById('visitor-context');
+    const dynamicQText = document.getElementById('dynamic-q-text');
+
+    if (currentStep === 1) {
+        const role = roleSelect.value;
+        if (!role) {
+            alert("Please select a role to proceed, or click Skip.");
+            return;
+        }
+        window.visitorData.role = role;
+        
+        if (role === 'recruiter') {
+            dynamicQText.innerHTML = '<span class="prompt-symbol">root@keven:~$</span> Which company are you hiring for?';
+            contextInput.placeholder = "e.g., Google, Tesla...";
+        } else if (role === 'student') {
+            dynamicQText.innerHTML = '<span class="prompt-symbol">root@keven:~$</span> Which university/college do you attend?';
+            contextInput.placeholder = "e.g., MIT, Stanford...";
+        } else if (role === 'developer') {
+            dynamicQText.innerHTML = '<span class="prompt-symbol">root@keven:~$</span> What is your primary tech stack?';
+            contextInput.placeholder = "e.g., React & Node.js...";
+        } else {
+            document.getElementById('step-1').style.display = 'none';
+            document.getElementById('step-3').style.display = 'block';
+            return;
+        }
+        
+        document.getElementById('step-1').style.display = 'none';
+        document.getElementById('step-2').style.display = 'block';
+        contextInput.focus();
+    } else if (currentStep === 2) {
+        window.visitorData.context = contextInput.value || 'Not provided';
+        document.getElementById('step-2').style.display = 'none';
+        document.getElementById('step-3').style.display = 'block';
+        document.getElementById('visitor-name').focus();
+    } else if (currentStep === 3) {
+        window.visitorData.name = document.getElementById('visitor-name').value || "Anonymous User";
+        document.getElementById('step-3').style.display = 'none';
+        document.getElementById('step-4').style.display = 'block';
+    }
+};
+
+window.submitTerminal = function(pronoun) {
+    window.visitorData.pronoun = pronoun;
+    
+    document.getElementById('step-4').style.display = 'none';
+    document.getElementById('terminal-loading').style.display = 'block';
+    
+    localStorage.setItem('visitorAuth', JSON.stringify(window.visitorData));
+    
+    fetch('https://formspree.io/f/xqejpvol', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            subject: "New Visitor Authentication",
+            role: window.visitorData.role,
+            context: window.visitorData.context,
+            name: window.visitorData.name,
+            pronoun: window.visitorData.pronoun,
+            _replyto: "visitor@kevenportfolio.com"
+        })
+    }).catch(e => console.log(e));
+    
+    setTimeout(() => {
+        window.proceedToHome();
+    }, 1500);
+};
