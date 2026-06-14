@@ -187,7 +187,7 @@ function renderProfile(p) {
             section.style = 'text-align: center; padding: 60px 5%; margin-top: 40px;';
             section.innerHTML = `
                 <h2 class="section-title" style="margin-bottom: 30px;">Looking for <span>more details?</span></h2>
-                <a href="resume.html" class="btn-primary" style="font-size: 1.1rem; padding: 15px 40px; display: inline-block;">View Resume</a>
+                <a href="/resume" class="btn-primary" style="font-size: 1.1rem; padding: 15px 40px; display: inline-block;">View Resume</a>
             `;
             mainElement.appendChild(section);
         }
@@ -260,7 +260,7 @@ function renderProfile(p) {
 function injectResumeNavLinks() {
     // Premium Sidebar links only
     document.querySelectorAll('.ps-links').forEach(psLinks => {
-        if (!psLinks.querySelector('a[href="resume.html"]')) {
+        if (!psLinks.querySelector('a[href="/resume"]')) {
             const resumeSideLink = document.createElement('a');
             resumeSideLink.href = 'resume.html';
             resumeSideLink.textContent = 'Resume';
@@ -820,7 +820,7 @@ if (enterBtn) {
       if(transitionOverlay) transitionOverlay.classList.add('active');
       
       setTimeout(() => {
-        window.location.href = 'home.html';
+        window.location.href = "/home";
       }, 800);
     });
 } else {

@@ -14,19 +14,19 @@ const newFooterHtml = `
         </div>
         <div class="footer-section">
             <h4>Navigation</h4>
-            <a href="home.html">Home</a>
-            <a href="about.html">About</a>
-            <a href="projects.html">Projects</a>
-            <a href="resume.html">Resume</a>
-            <a href="contact.html">Contact</a>
+            <a href="/home">Home</a>
+            <a href="/about">About</a>
+            <a href="/projects">Projects</a>
+            <a href="/resume">Resume</a>
+            <a href="/contact">Contact</a>
         </div>
         <div class="footer-section">
             <h4>Explore</h4>
-            <a href="skills.html">Skills</a>
-            <a href="education.html">Education</a>
-            <a href="certifications.html">Certifications</a>
-            <a href="achievements.html">Achievements</a>
-            <a href="announcement.html">Announcements</a>
+            <a href="/skills">Skills</a>
+            <a href="/education">Education</a>
+            <a href="/certifications">Certifications</a>
+            <a href="/achievements">Achievements</a>
+            <a href="/announcement">Announcements</a>
         </div>
         <div class="footer-section">
             <h4>Connect</h4>
