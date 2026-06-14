@@ -1676,17 +1676,18 @@ img.footer-logo-img {
 .terminal-window {
   width: 90%;
   max-width: 600px;
-  background: rgba(10, 10, 15, 0.9);
-  border: 1px solid rgba(0, 242, 254, 0.2);
-  border-radius: 12px;
-  box-shadow: 0 30px 60px rgba(0,0,0,0.8), 0 0 40px rgba(0, 242, 254, 0.1);
+  background: rgba(10, 10, 15, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 20px;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 30px 60px rgba(0,0,0,0.8), inset 0 0 20px rgba(0, 242, 254, 0.05);
   overflow: hidden;
 }
 
 .terminal-header {
-  padding: 15px 20px;
-  background: rgba(255, 255, 255, 0.05);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 15px 25px;
+  background: rgba(255, 255, 255, 0.02);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1735,36 +1736,42 @@ img.footer-logo-img {
 }
 
 .terminal-step h3 {
-  font-size: 1.2rem;
-  color: white;
-  margin-bottom: 25px;
+  font-size: 1.1rem;
+  color: rgba(255, 255, 255, 0.9);
+  margin-bottom: 15px;
   font-weight: 500;
   line-height: 1.5;
+  letter-spacing: 0.5px;
 }
 
 .prompt-symbol {
-  color: var(--accent-green);
+  background: linear-gradient(90deg, var(--accent-cyan), var(--accent-pink));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
   margin-right: 10px;
-  font-family: monospace;
+  font-family: inherit;
+  font-weight: 700;
 }
 
 .terminal-select, .terminal-input {
   width: 100%;
   padding: 15px 20px;
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
   color: white;
   font-size: 1rem;
   font-family: inherit;
   margin-bottom: 25px;
   transition: all 0.3s ease;
+  backdrop-filter: blur(5px);
 }
 
 .terminal-select:focus, .terminal-input:focus {
   outline: none;
-  border-color: var(--accent-cyan);
-  box-shadow: 0 0 15px rgba(0, 242, 254, 0.2);
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(0, 242, 254, 0.5);
+  box-shadow: 0 0 20px rgba(0, 242, 254, 0.1);
 }
 
 .terminal-select option {
@@ -1773,46 +1780,24 @@ img.footer-logo-img {
 }
 
 .terminal-next-btn {
-  background: var(--accent-cyan);
-  color: #000;
+  background: linear-gradient(90deg, var(--accent-cyan), var(--accent-pink));
+  color: white;
   border: none;
-  padding: 12px 30px;
+  padding: 16px 30px;
   font-size: 1rem;
   font-weight: 700;
   text-transform: uppercase;
-  border-radius: 6px;
+  border-radius: 50px;
   cursor: pointer;
-  letter-spacing: 1px;
+  letter-spacing: 2px;
   transition: all 0.3s ease;
   float: right;
+  box-shadow: 0 10px 30px rgba(0, 242, 254, 0.2);
 }
 
 .terminal-next-btn:hover {
-  background: white;
-  box-shadow: 0 0 20px rgba(0, 242, 254, 0.4);
-}
-
-.pronoun-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 15px;
-}
-
-.pronoun-btn {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  padding: 15px;
-  border-radius: 8px;
-  color: white;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  font-size: 1rem;
-}
-
-.pronoun-btn:hover {
-  background: rgba(0, 242, 254, 0.1);
-  border-color: var(--accent-cyan);
   transform: translateY(-2px);
+  box-shadow: 0 15px 40px rgba(0, 242, 254, 0.4);
 }
 
 .terminal-loader {
