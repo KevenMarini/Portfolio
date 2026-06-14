@@ -815,13 +815,16 @@ function initMobileMenu() {
 const enterBtn = document.getElementById('enter-btn');
 if (enterBtn) {
     enterBtn.addEventListener('click', () => {
-      clearInterval(skillsInterval);
-      const transitionOverlay = document.getElementById('page-transition');
-      if(transitionOverlay) transitionOverlay.classList.add('active');
-      
-      setTimeout(() => {
-        window.location.href = "/home";
-      }, 800);
+        clearInterval(skillsInterval);
+        const terminal = document.getElementById('visitor-terminal');
+        if (terminal) {
+            terminal.style.display = 'flex';
+        } else {
+            // Fallback if terminal is missing
+            const transitionOverlay = document.getElementById('page-transition');
+            if(transitionOverlay) transitionOverlay.classList.add('active');
+            setTimeout(() => window.location.href = "/home", 800);
+        }
     });
 } else {
     // Directly initialize on subpages without intro
