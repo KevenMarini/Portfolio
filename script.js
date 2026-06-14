@@ -1,3 +1,44 @@
+
+// GLOBAL AUTH GUARD
+(function() {
+    const authData = localStorage.getItem('visitorAuth');
+    const path = window.location.pathname;
+    const isPublicRoute = path === '/' || path.includes('index.html') || path.includes('auth.html') || path.includes('auth') || path.includes('admin') || path.includes('login') || path.startsWith('/api');
+    
+    if (!authData && !isPublicRoute) {
+        window.location.href = "/auth?redirect=" + encodeURIComponent(path);
+    }
+    
+    // Set global preloader text immediately on load if it exists
+    document.addEventListener("DOMContentLoaded", () => {
+        const preloader = document.getElementById('global-preloader');
+        if (preloader) {
+            let name = 'Guest';
+            if (authData) {
+                try {
+                    const parsed = JSON.parse(authData);
+                    if (parsed.name && parsed.name.trim() !== '') name = parsed.name;
+                } catch(e){}
+            }
+
+            let loaderText = preloader.querySelector('.loader-text');
+            if (!loaderText) {
+                loaderText = document.createElement('h2');
+                loaderText.className = 'loader-text';
+                loaderText.style = 'color: white; font-size: 1.8rem; margin-top: 25px; font-weight: 600; font-family: "Space Grotesk", sans-serif; letter-spacing: 1px; text-shadow: 0 0 20px rgba(0, 242, 254, 0.5);';
+                preloader.appendChild(loaderText);
+                
+                preloader.style.display = 'flex';
+                preloader.style.flexDirection = 'column';
+                preloader.style.justifyContent = 'center';
+                preloader.style.alignItems = 'center';
+            }
+            
+            loaderText.textContent = "Welcome, " + name;
+        }
+    });
+})();
+
 setTimeout(() => {
   const loadingScreen = document.getElementById('loading-screen');
   const mainContent = document.getElementById('main-content');
@@ -148,20 +189,23 @@ function renderProfile(p) {
 
     // Resume Link handling
     if (p.resume_url) {
-        // Inject into navbar
+        // Inject personalized greeting into navbar
         document.querySelectorAll('.nav-right').forEach(navRight => {
-            if (!navRight.querySelector('.download-resume-btn')) {
-                const btn = document.createElement('a');
-                btn.href = p.resume_url;
-                btn.download = 'Keven Marini Resume.pdf';
-                btn.className = 'download-resume-btn';
-                btn.style = 'padding: 8px 18px; font-size: 0.9rem; margin-left: 15px; border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; color: white; text-decoration: none; transition: all 0.3s ease; background: rgba(255,255,255,0.05); font-weight: 500; display: inline-block;';
-                btn.textContent = 'Download Resume';
-                btn.onmouseover = () => { btn.style.background = 'white'; btn.style.color = 'black'; };
-                btn.onmouseout = () => { btn.style.background = 'rgba(255,255,255,0.05)'; btn.style.color = 'white'; };
-                navRight.appendChild(btn);
-            } else {
-                navRight.querySelector('.download-resume-btn').href = p.resume_url;
+            if (!navRight.querySelector('.navbar-greeting')) {
+                const authDataStr = localStorage.getItem('visitorAuth');
+                let visitorName = 'Guest';
+                if (authDataStr) {
+                    try {
+                        const authData = JSON.parse(authDataStr);
+                        if (authData.name && authData.name.trim() !== '') visitorName = authData.name;
+                    } catch(e){}
+                }
+
+                const greeting = document.createElement('span');
+                greeting.className = 'navbar-greeting';
+                greeting.style = 'padding: 8px 18px; font-size: 0.95rem; margin-left: 15px; color: var(--accent-cyan); font-weight: 600; display: inline-flex; align-items: center; gap: 8px; background: rgba(0, 242, 254, 0.05); border: 1px solid rgba(0, 242, 254, 0.2); border-radius: 8px; cursor: default;';
+                greeting.innerHTML = "Hi, " + visitorName + " <span style=\"font-size: 1.2rem;\">👋</span>";
+                navRight.appendChild(greeting);
             }
         });
 
@@ -816,15 +860,9 @@ const enterBtn = document.getElementById('enter-btn');
 if (enterBtn) {
     enterBtn.addEventListener('click', () => {
         clearInterval(skillsInterval);
-        const terminal = document.getElementById('visitor-terminal');
-        if (terminal) {
-            terminal.style.display = 'flex';
-        } else {
-            // Fallback if terminal is missing
-            const transitionOverlay = document.getElementById('page-transition');
-            if(transitionOverlay) transitionOverlay.classList.add('active');
-            setTimeout(() => window.location.href = "/home", 800);
-        }
+        const transitionOverlay = document.getElementById('page-transition');
+        if(transitionOverlay) transitionOverlay.classList.add('active');
+        setTimeout(() => window.location.href = "/auth?redirect=/home", 800);
     });
 } else {
     // Directly initialize on subpages without intro
@@ -1328,85 +1366,3 @@ window.openAchievementLightbox = function(e, achievementId, source, imageIdx) {
 };
 
 
-/* VISITOR TERMINAL LOGIC */
-window.proceedToHome = function() {
-    const transitionOverlay = document.getElementById('page-transition');
-    if(transitionOverlay) transitionOverlay.classList.add('active');
-    setTimeout(() => {
-        window.location.href = "/home";
-    }, 800);
-};
-
-const skipTerminalBtn = document.getElementById('skip-terminal-btn');
-if (skipTerminalBtn) {
-    skipTerminalBtn.addEventListener('click', window.proceedToHome);
-}
-
-window.visitorData = {
-    role: '',
-    context: '',
-    name: '',
-    pronoun: ''
-};
-
-window.handleRoleChange = function() {
-    const roleSelect = document.getElementById('visitor-role');
-    const contextInput = document.getElementById('visitor-context');
-    const dynamicQText = document.getElementById('dynamic-q-text');
-    const container = document.getElementById('dynamic-context-container');
-    
-    const role = roleSelect.value;
-    
-    if (role === 'recruiter') {
-        dynamicQText.innerHTML = '<span class="prompt-symbol">root@keven:~$</span> Which company are you hiring for?';
-        contextInput.placeholder = "e.g., Google, Tesla...";
-        container.style.display = 'block';
-    } else if (role === 'student') {
-        dynamicQText.innerHTML = '<span class="prompt-symbol">root@keven:~$</span> Which university/college do you attend?';
-        contextInput.placeholder = "e.g., MIT, Stanford...";
-        container.style.display = 'block';
-    } else if (role === 'developer') {
-        dynamicQText.innerHTML = '<span class="prompt-symbol">root@keven:~$</span> What is your primary tech stack?';
-        contextInput.placeholder = "e.g., React & Node.js...";
-        container.style.display = 'block';
-    } else {
-        container.style.display = 'none';
-        contextInput.value = '';
-    }
-};
-
-window.submitTerminalForm = function() {
-    const role = document.getElementById('visitor-role').value;
-    
-    if (!role) {
-        alert("Please select a role to proceed, or click Skip.");
-        return;
-    }
-    
-    window.visitorData.role = role;
-    window.visitorData.context = document.getElementById('visitor-context').value || 'Not provided';
-    window.visitorData.name = document.getElementById('visitor-name').value || "Anonymous User";
-    window.visitorData.email = document.getElementById('visitor-email').value || "Not provided";
-    
-    document.getElementById('single-page-form').style.display = 'none';
-    document.getElementById('terminal-loading').style.display = 'block';
-    
-    localStorage.setItem('visitorAuth', JSON.stringify(window.visitorData));
-    
-    fetch('https://formspree.io/f/xqejpvol', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            subject: "New Visitor Authentication",
-            role: window.visitorData.role,
-            context: window.visitorData.context,
-            name: window.visitorData.name,
-            email: window.visitorData.email,
-            _replyto: window.visitorData.email !== "Not provided" ? window.visitorData.email : "visitor@kevenportfolio.com"
-        })
-    }).catch(e => console.log(e));
-    
-    setTimeout(() => {
-        window.proceedToHome();
-    }, 1500);
-};

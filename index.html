@@ -216,62 +216,7 @@
 
 
     
-    <!-- Visitor Terminal Modal -->
-    <div id="visitor-terminal" class="visitor-terminal" style="display: none;">
-        <div class="terminal-window reveal active">
-            <div class="terminal-header">
-                <div class="terminal-dots">
-                    <div class="dot red"></div>
-                    <div class="dot yellow"></div>
-                    <div class="dot green"></div>
-                </div>
-                <span>visitor_auth.exe</span>
-                <button id="skip-terminal-btn" class="skip-btn">Skip <i class="fas fa-forward"></i></button>
-            </div>
-            
-            <div class="terminal-body" id="single-page-form">
-                <p style="color: rgba(255, 255, 255, 0.7); font-size: 0.95rem; margin-bottom: 25px; line-height: 1.5; font-style: italic;">
-                    <span class="prompt-symbol">root@keven:~$</span> Got a minute? Fill this out to personalize your experience, or feel free to skip!
-                </p>
-
-                <div style="margin-bottom: 20px;">
-                    <h3 style="font-size: 1rem; margin-bottom: 10px;"><span class="prompt-symbol">root@keven:~$</span> Identify your access level:</h3>
-                    <select id="visitor-role" class="terminal-select" onchange="handleRoleChange()" style="margin-bottom: 0;">
-                        <option value="" disabled selected>Select your role...</option>
-                        <option value="recruiter">Technical Recruiter / HR</option>
-                        <option value="developer">Fellow Developer / Engineer</option>
-                        <option value="student">Student / Academic</option>
-                        <option value="visitor">Just Exploring</option>
-                    </select>
-                </div>
-
-                <div id="dynamic-context-container" style="display: none; margin-bottom: 20px;">
-                    <h3 id="dynamic-q-text" style="font-size: 1rem; margin-bottom: 10px;"><span class="prompt-symbol">root@keven:~$</span> Providing context...</h3>
-                    <input type="text" id="visitor-context" class="terminal-input" placeholder="Type here..." autocomplete="off" style="margin-bottom: 0;">
-                </div>
-
-                <div style="margin-bottom: 20px;">
-                    <h3 style="font-size: 1rem; margin-bottom: 10px;"><span class="prompt-symbol">root@keven:~$</span> Enter your name (Optional):</h3>
-                    <input type="text" id="visitor-name" class="terminal-input" placeholder="John Doe" autocomplete="off" style="margin-bottom: 0;">
-                </div>
-
-                <div style="margin-bottom: 30px;">
-                    <h3 style="font-size: 1rem; margin-bottom: 10px;"><span class="prompt-symbol">root@keven:~$</span> Enter your email ID (Optional):</h3>
-                    <input type="email" id="visitor-email" class="terminal-input" placeholder="john@example.com" autocomplete="off" style="margin-bottom: 0;">
-                </div>
-
-                <button class="terminal-next-btn" onclick="submitTerminalForm()" style="width: 100%; float: none;">Initialize Authentication</button>
-                
-                <a href="https://www.linkedin.com/in/kevenmarini/" target="_blank" style="display: block; text-align: center; margin-top: 20px; color: var(--accent-cyan); text-decoration: none; font-size: 0.95rem; font-weight: 500; transition: color 0.3s ease;">
-                    Or connect with me on LinkedIn <i class="fab fa-linkedin" style="margin-left: 5px;"></i>
-                </a>
-            </div>
-            
-            <div id="terminal-loading" class="terminal-step" style="display: none; text-align: center; padding: 40px 30px; min-height: 250px;">
-                <h3 class="glitch" data-text="Authenticating..." style="color: var(--accent-cyan); font-size: 1.5rem; letter-spacing: 2px;">Authenticating...</h3>
-                <div class="terminal-loader" style="margin-top: 20px;"></div>
-            </div>
-        </div>
+    
     </div>
 
     <script src="script.js"></script>
