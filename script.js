@@ -242,7 +242,7 @@ function renderProfile(p) {
                 viewResumeBtn.style.display = 'inline-block';
             }
             if (resumePreview) {
-                resumePreview.src = safeResumeUrl;
+                resumePreview.src = safeResumeUrl + "#toolbar=0&navpanes=0&scrollbar=0&view=FitH";
                 resumePreview.style.display = 'block';
             }
             if (resumeUnavailableMsg) resumeUnavailableMsg.style.display = 'none';

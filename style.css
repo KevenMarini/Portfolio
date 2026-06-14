@@ -1652,4 +1652,8 @@ img.footer-logo-img {
   .footer-section a:hover {
     transform: translateX(5px);
   }
+  
+  .desktop-only-preview {
+    display: none !important;
+  }
 }
