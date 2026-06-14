@@ -1665,8 +1665,9 @@ img.footer-logo-img {
   left: 0;
   width: 100vw;
   height: 100vh;
-  background: radial-gradient(circle at center, rgba(26, 26, 46, 0.7) 0%, rgba(3, 0, 20, 0.9) 100%);
-  backdrop-filter: blur(25px);
+  background: rgba(3, 0, 20, 0.4);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   z-index: 9999;
   display: flex;
   align-items: center;
