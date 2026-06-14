@@ -1624,25 +1624,32 @@ img.footer-logo-img {
 
 @media (max-width: 768px) {
   .footer-content {
-    grid-template-columns: 1fr; /* Footer mobile */
-    gap: 40px;
-    text-align: center;
+    grid-template-columns: 1fr 1fr; /* Side-by-side for mobile */
+    gap: 30px 20px;
+    text-align: left;
   }
   
   .footer-brand {
+    grid-column: 1 / -1; /* Brand spans full width */
     align-items: center;
+    text-align: center;
+    margin-bottom: 20px;
   }
   
-  .footer-section h4::after {
-    left: 50%;
-    transform: translateX(-50%);
-  }
-  
-  .footer-section a {
+  .footer-brand p {
     margin: 0 auto;
   }
   
+  .footer-section h4::after {
+    left: 0;
+    transform: none;
+  }
+  
+  .footer-section a {
+    margin: 0;
+  }
+  
   .footer-section a:hover {
-    transform: translateY(-2px);
+    transform: translateX(5px);
   }
 }
