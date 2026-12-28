@@ -2755,18 +2755,18 @@ body.fx3d-active main section a:not(.btn-primary):not(.btn-ghost):not(.proj-link
 
 /* Full-viewport cinema staging for EVERY section on the homepage */
 html:has(body.home-cinema-3d) {
-  scroll-snap-type: y proximity;
+  scroll-snap-type: none;
+  scroll-behavior: auto;
 }
 
 body.home-cinema-3d main > section {
-  min-height: 92vh;
+  min-height: 118vh;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding-top: 110px;
-  padding-bottom: 90px;
-  scroll-snap-align: center;
-  scroll-margin-top: 20px;
+  padding-top: 120px;
+  padding-bottom: 110px;
+  will-change: transform, opacity;
 }
 
 body.home-cinema-3d main > section#home {

@@ -727,11 +727,16 @@
     }
   }
 
-  function updateScrollChoreography() {
-    const sy = state.scrollY;
-    const vh = state.height;
+  // Quintic smootherstep (C2 continuous: zero acceleration jerk at start/end!)
+  const smootherstep = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 
-    if (navEl) navEl.classList.toggle('nav-scrolled', sy > 36);
+  function updateScrollChoreography() {
+    // Use heavily smoothed scroll so every transition glides smoothly with zero wheel-notch jitter
+    const sy = state.smoothScroll;
+    const vh = state.height;
+    const scrollLag = state.scrollY - state.smoothScroll;
+
+    if (navEl) navEl.classList.toggle('nav-scrolled', state.scrollY > 36);
 
     const pct = clamp((sy / Math.max(1, state.maxScroll)) * 100, 0, 100);
     if (railFill && railPct && railEl && railEl._bead) {
@@ -744,96 +749,100 @@
       railDots.forEach(({ sec, dot }) => {
         dot.style.top = clamp(sec.offsetTop / denom, 0, 1) * 100 + '%';
         const r = sec.getBoundingClientRect();
-        dot.classList.toggle('is-active', r.top <= vh * 0.48 && r.bottom >= vh * 0.2);
+        const rTop = r.top + scrollLag;
+        const rBot = r.bottom + scrollLag;
+        dot.classList.toggle('is-active', rTop <= vh * 0.48 && rBot >= vh * 0.2);
       });
     }
 
     if (prefersReduced) return;
 
-    // Dramatic Hero 3D "dive-through / fly-away" scroll exit
+    // Dramatic, silky Hero 3D "deep dive-away" exit over a longer drag distance
     if (heroTextEl && heroAvatarEl) {
-      const hp = clamp(sy / (vh * 0.88), 0, 1);
-      const he = hp * hp * (3 - 2 * hp);
+      const hp = clamp(sy / (vh * 1.12), 0, 1);
+      const he = smootherstep(hp);
       heroTextEl.style.transformOrigin = 'center center';
-      heroTextEl.style.transform = `perspective(1200px) translate3d(0, ${(he * -75).toFixed(1)}px, ${(-he * 260).toFixed(1)}px) rotateX(${(he * 16).toFixed(2)}deg) scale(${(1 - he * 0.16).toFixed(4)})`;
-      heroTextEl.style.opacity = clamp(1 - he * 1.15, 0, 1).toFixed(3);
+      heroTextEl.style.transform = `perspective(1400px) translate3d(0, ${(he * -95).toFixed(1)}px, ${(-he * 420).toFixed(1)}px) rotateX(${(he * 18).toFixed(2)}deg) scale(${(1 - he * 0.26).toFixed(4)})`;
+      heroTextEl.style.opacity = clamp(1 - he * 1.1, 0, 1).toFixed(3);
 
-      const avRy = state.smx * 12 + he * 26;
-      const avRx = -state.smy * 10 - he * 10;
+      const avRy = state.smx * 12 + he * 28;
+      const avRx = -state.smy * 10 - he * 12;
       heroAvatarEl.style.transformOrigin = 'center center';
-      heroAvatarEl.style.transform = `perspective(1200px) translate3d(${(he * 35).toFixed(1)}px, ${(he * -55).toFixed(1)}px, ${(-he * 200).toFixed(1)}px) rotateX(${avRx.toFixed(2)}deg) rotateY(${avRy.toFixed(2)}deg) scale(${(1 - he * 0.22).toFixed(4)})`;
+      heroAvatarEl.style.transform = `perspective(1400px) translate3d(${(he * 40).toFixed(1)}px, ${(he * -70).toFixed(1)}px, ${(-he * 380).toFixed(1)}px) rotateX(${avRx.toFixed(2)}deg) rotateY(${avRy.toFixed(2)}deg) scale(${(1 - he * 0.28).toFixed(4)})`;
       heroAvatarEl.style.opacity = clamp(1 - he * 1.05, 0, 1).toFixed(3);
     }
 
-    // Dramatic Cinema "Page Going In & Going Out" 3D scroll transitions for EVERY section
+    // Ultra-smooth Cinema Deep-Z "Page Goes Deep In & Soars Out" 3D scroll choreography
     const secs = document.querySelectorAll('body.portfolio-mode main > section, body.portfolio-mode .achievement-section');
     for (const el of secs) {
       if (el.classList.contains('hero')) continue;
       const rect = el.getBoundingClientRect();
-      if (rect.top > vh * 1.55 || rect.bottom < -vh * 0.75) continue;
+      const sTop = rect.top + scrollLag;
+      const sBot = rect.bottom + scrollLag;
+      if (sTop > vh * 1.9 || sBot < -vh * 1.1) continue;
 
-      // Normalized offset from viewport center (-1 bottom -> 0 center -> +1 top)
-      const secCenter = rect.top + rect.height * 0.5;
+      const secCenter = sTop + rect.height * 0.5;
       const rel = (secCenter - vh * 0.5) / vh;
 
-      // Tight dead-zone near center so section locks dead-flat while reading
       const isHomeStage = document.body.classList.contains('home-cinema-3d');
       let enterT, leaveT;
       if (isHomeStage) {
-        enterT = clamp((rel - 0.14) / 0.72, 0, 1);
-        leaveT = clamp((-rel - 0.14) / 0.72, 0, 1);
+        // Wider drag distance (1.08) + gentle center focus zone (0.12) = long buttery dive-in/out!
+        enterT = clamp((rel - 0.12) / 1.08, 0, 1);
+        leaveT = clamp((-rel - 0.12) / 1.08, 0, 1);
       } else {
-        enterT = clamp((rect.top - vh * 0.34) / (vh * 0.7), 0, 1);
-        leaveT = clamp((vh * 0.3 - rect.bottom) / (vh * 0.62), 0, 1);
+        enterT = clamp((sTop - vh * 0.34) / (vh * 0.85), 0, 1);
+        leaveT = clamp((vh * 0.3 - sBot) / (vh * 0.8), 0, 1);
       }
 
-      // Smooth cubic ease for cinema feel
-      const eIn = enterT * enterT * (3 - 2 * enterT);
-      const eOut = leaveT * leaveT * (3 - 2 * leaveT);
+      // Quintic smootherstep: zero snapping between entering, center focus, and exiting
+      const eIn = smootherstep(enterT);
+      const eOut = smootherstep(leaveT);
 
       const rx = isMobile
-        ? eIn * 14 - eOut * 12
-        : eIn * 24 - eOut * 20;
+        ? eIn * 15 - eOut * 13
+        : eIn * 26 - eOut * 22;
       const tz = isMobile
-        ? -eIn * 150 - eOut * 120
-        : -eIn * 300 - eOut * 260;
-      const ty = eIn * 85 - eOut * 75;
+        ? -eIn * 210 - eOut * 180
+        : -eIn * 480 - eOut * 420;
+      const ty = eIn * 105 - eOut * 95;
       const sc = isMobile
-        ? 1 - eIn * 0.1 - eOut * 0.09
-        : 1 - eIn * 0.18 - eOut * 0.16;
-      const op = clamp(1 - eIn * 0.92 - eOut * 0.92, 0.06, 1);
+        ? 1 - eIn * 0.14 - eOut * 0.12
+        : 1 - eIn * 0.28 - eOut * 0.26;
+      const op = clamp(1 - eIn * 0.9 - eOut * 0.9, 0.05, 1);
 
-      el.style.transformOrigin = eOut > eIn ? 'center bottom' : 'center top';
-      el.style.transform = `perspective(1400px) translate3d(0, ${ty.toFixed(1)}px, ${tz.toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+      // Fixed 'center center' origin eliminates the jarring mid-scroll pivot snap!
+      el.style.transformOrigin = 'center center';
+      el.style.transform = `perspective(1500px) translate3d(0, ${ty.toFixed(1)}px, ${tz.toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
       el.style.opacity = op.toFixed(3);
 
-      // Parallax drift on the giant ghosted outline numeral ("01", "02"...)
+      // Parallax drift on giant ghosted outline numeral ("01", "02"...)
       const ghost = el.querySelector('.ghost-num-3d');
       if (ghost) {
-        const gShift = eIn * 90 - eOut * 100;
+        const gShift = eIn * 110 - eOut * 120;
         ghost.style.transform = `translate3d(0, ${gShift.toFixed(1)}px, 0)`;
       }
 
-      // Subtle counter-parallax on section heading so title leads the transition
+      // Smooth counter-parallax on section heading
       const title = el.querySelector('.section-title');
       if (title) {
-        const tY = eIn * 28 - eOut * 22;
+        const tY = eIn * 34 - eOut * 28;
         title.style.translate = `0px ${tY.toFixed(1)}px`;
       }
 
-      // Staggered domino cascade on ALL inner cards (including Projects, Achievements, Certs!)
+      // Staggered domino cascade on ALL inner cards (softened & deeper)
       const cards = el.querySelectorAll(
         '.bento-grid > .card, .edu-grid > .card, .projects-grid > .proj-card, .contact-grid > .card, .about-flow-container > .flow-section'
       );
       cards.forEach((card, idx) => {
         const capped = Math.min(idx, 5);
         const delay = capped * 0.1;
-        const cIn = clamp((eIn - delay * 0.35) / Math.max(0.35, 1 - delay * 0.35), 0, 1);
-        const cOut = clamp((eOut - delay * 0.25) / Math.max(0.4, 1 - delay * 0.25), 0, 1);
-        const cY = cIn * (52 + capped * 12) - cOut * (34 + capped * 8);
-        const cX = isMobile ? 0 : (idx % 2 === 0 ? -1 : 1) * cIn * 22;
-        const cSc = 1 - cIn * 0.08 - cOut * 0.06;
-        const cOp = clamp(1 - cIn * 0.72 - cOut * 0.68, 0.15, 1);
+        const cIn = smootherstep(clamp((eIn - delay * 0.32) / Math.max(0.38, 1 - delay * 0.32), 0, 1));
+        const cOut = smootherstep(clamp((eOut - delay * 0.26) / Math.max(0.42, 1 - delay * 0.26), 0, 1));
+        const cY = cIn * (64 + capped * 14) - cOut * (42 + capped * 10);
+        const cX = isMobile ? 0 : (idx % 2 === 0 ? -1 : 1) * cIn * 26;
+        const cSc = 1 - cIn * 0.1 - cOut * 0.08;
+        const cOp = clamp(1 - cIn * 0.78 - cOut * 0.74, 0.12, 1);
         card.style.translate = `${cX.toFixed(1)}px ${cY.toFixed(1)}px`;
         card.style.scale = cSc.toFixed(4);
         card.style.opacity = cOp.toFixed(3);
@@ -925,19 +934,19 @@
       state.scrollY = window.scrollY || 0;
       const rawVel = state.scrollY - lastScroll;
       lastScroll = state.scrollY;
-      state.scrollVel = lerp(state.scrollVel, rawVel, 0.22);
-      state.smoothScroll = lerp(state.smoothScroll, state.scrollY, 0.14);
-      state.warpBoost = lerp(state.warpBoost, 0, 0.045);
+      state.scrollVel = lerp(state.scrollVel, rawVel, 0.085);
+      state.smoothScroll = lerp(state.smoothScroll, state.scrollY, 0.042);
+      state.warpBoost = lerp(state.warpBoost, 0, 0.028);
 
-      state.smx = lerp(state.smx, state.mx, 0.07);
-      state.smy = lerp(state.smy, state.my, 0.07);
+      state.smx = lerp(state.smx, state.mx, 0.045);
+      state.smy = lerp(state.smy, state.my, 0.045);
 
       // Update adaptive color act smoothly
       const detected = detectActiveAct();
       applyActColor(detected);
       for (let i = 0; i < 3; i++) {
-        state.curRgb[i] = lerp(state.curRgb[i], state.tgtRgb[i], 0.055);
-        state.curRgb2[i] = lerp(state.curRgb2[i], state.tgtRgb2[i], 0.055);
+        state.curRgb[i] = lerp(state.curRgb[i], state.tgtRgb[i], 0.032);
+        state.curRgb2[i] = lerp(state.curRgb2[i], state.tgtRgb2[i], 0.032);
       }
 
       const scrollFrac = clamp(state.smoothScroll / Math.max(1, state.maxScroll), 0, 1);
@@ -1212,6 +1221,59 @@
       }
       closeSayHiPopup(true);
     });
+  }
+
+  // Silky weighted desktop wheel drag on /home so every section glides deep in and out smoothly
+  if (!isTouch && !prefersReduced && !isIntro && document.body.classList.contains('home-cinema-3d')) {
+    let targetY = window.scrollY || 0;
+    let currentY = targetY;
+    let wheelActive = false;
+
+    const wheelStep = () => {
+      const diff = targetY - currentY;
+      currentY += diff * 0.052; // Smooth, weighted drag settle
+      window.scrollTo({ top: currentY, behavior: 'instant' });
+      if (Math.abs(diff) > 0.4) {
+        requestAnimationFrame(wheelStep);
+      } else {
+        currentY = targetY;
+        wheelActive = false;
+      }
+    };
+
+    window.addEventListener(
+      'wheel',
+      (e) => {
+        if (e.ctrlKey || e.metaKey) return;
+        if (document.getElementById('say-hi-popup')) return;
+        const sidebar = document.getElementById('premium-sidebar');
+        if (sidebar && sidebar.classList.contains('active')) return;
+        if (e.target.closest('#project-details-modal, #achievement-details-modal, #image-lightbox')) return;
+        const horiz = e.target.closest('.projects-grid, .home-projects-grid');
+        if (horiz && Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+
+        e.preventDefault();
+        if (!wheelActive) {
+          currentY = window.scrollY || 0;
+          targetY = currentY;
+        }
+        const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        // Resistance factor 0.40: long, weighted drag between sections
+        targetY = clamp(targetY + e.deltaY * 0.40, 0, maxY);
+        if (!wheelActive) {
+          wheelActive = true;
+          requestAnimationFrame(wheelStep);
+        }
+      },
+      { passive: false }
+    );
+
+    window.addEventListener('scroll', () => {
+      if (!wheelActive) {
+        currentY = window.scrollY || 0;
+        targetY = currentY;
+      }
+    }, { passive: true });
   }
 
   /* ------------------------------------------------------------------------
