@@ -60,6 +60,8 @@ async function fetchData() {
     } catch (e) {
         console.log("Using local fallback data");
     } finally {
+        // Notify the page loading overlay that backend data (or fallback) is ready
+        window.dispatchEvent(new CustomEvent('portfolio:data-loaded'));
         // Remove global preloader once data is loaded and DOM is updated
         const preloader = document.getElementById('global-preloader');
         if (preloader) {

@@ -2871,6 +2871,91 @@ body.fx3d-active .data-load-3d {
   }
 }
 
+/* --------------------------------------------------------------------------
+   PAGE PRELOADER 3D — Obsidian & Warm Amber-Gold Cycling Phrase Loader
+   -------------------------------------------------------------------------- */
+#page-preloader-3d {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 24px;
+  background:
+    radial-gradient(ellipse 75% 65% at 50% 46%, rgba(255, 180, 94, 0.11) 0%, #070709 68%);
+  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.6s ease;
+}
+
+#page-preloader-3d.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.pl-ring-wrap {
+  position: relative;
+  width: 78px;
+  height: 78px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pl-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2.5px solid rgba(255, 180, 94, 0.14);
+  border-top-color: #ffb45e;
+  border-right-color: rgba(255, 224, 178, 0.6);
+  box-shadow: 0 0 28px rgba(255, 180, 94, 0.22);
+  animation: plSpin 1.15s linear infinite;
+}
+
+.pl-monogram {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  letter-spacing: 2px;
+  color: #ffb45e;
+}
+
+.pl-msg {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.8rem, 4.2vw, 2.7rem);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  text-align: center;
+  color: #f4f5f9;
+  transition: opacity 0.24s ease, transform 0.24s ease;
+}
+
+.pl-msg.is-swapping {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.pl-sub {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 3px;
+  color: rgba(255, 180, 94, 0.8);
+  text-transform: uppercase;
+  animation: plPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes plSpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes plPulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
 /* Disable second page preloader */
 #global-preloader {
   display: none !important;
