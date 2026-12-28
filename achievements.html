@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Achievements | Keven Marini</title>
-    <link rel="stylesheet" href="style.css?v=15.0">
-    <style>html.boot-pending body>*:not(#site-boot-loader){opacity:0!important;visibility:hidden!important}html.boot-pending{background:#070709}</style>
-    <script src="boot-gate.js?v=1.0"></script>
+    <link rel="stylesheet" href="style.css?v=16.0">
+    <style id="boot-critical-css">html.boot-pending{background:#070709!important}html.boot-pending body{overflow:hidden!important}html.boot-pending body>*:not(#site-boot-loader){opacity:0!important;visibility:hidden!important}#site-boot-loader{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:radial-gradient(circle at 50% 45%,rgba(255,180,94,.09) 0%,#070709 64%);transition:opacity .55s ease,visibility .55s ease}#site-boot-loader.is-hidden{opacity:0;visibility:hidden;pointer-events:none}.boot-chip-wrap{position:relative;width:82px;height:82px;display:flex;align-items:center;justify-content:center}.boot-chip-ring{position:absolute;inset:0;border-radius:20px;border:2px solid rgba(255,180,94,.18);border-top-color:#ffb45e;border-right-color:rgba(255,220,170,.7);box-shadow:0 0 30px rgba(255,180,94,.2);animation:bootSpin 1.25s linear infinite}.boot-chip-code{font-family:Anton,sans-serif;font-size:1.6rem;letter-spacing:2px;color:#ffb45e}.boot-chip-label{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:3px;color:rgba(244,245,249,.78);text-transform:uppercase;animation:bootPulse 1.4s ease-in-out infinite}@keyframes bootSpin{to{transform:rotate(360deg)}}@keyframes bootPulse{0%,100%{opacity:.5}50%{opacity:1}}</style>
+    <script src="boot-gate.js?v=2.0"></script>
     <style>
         body {
             padding-top: 100px;
@@ -64,6 +64,7 @@
 
 </head>
 <body class="portfolio-mode">
+    <div id="site-boot-loader" aria-live="polite"><div class="boot-chip-wrap"><div class="boot-chip-ring"></div><span class="boot-chip-code">KM</span></div><span id="boot-chip-status" class="boot-chip-label">LOADING PORTFOLIO...</span></div>
 
     <div class="prism-bg">
         <div class="prism-blob blob-1"></div>
