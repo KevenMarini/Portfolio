@@ -830,9 +830,9 @@
         title.style.translate = `0px ${tY.toFixed(1)}px`;
       }
 
-      // Staggered domino cascade on ALL inner cards (softened & deeper)
+      // Staggered domino cascade on ALL inner cards (home + EVERY subpage!)
       const cards = el.querySelectorAll(
-        '.bento-grid > .card, .edu-grid > .card, .projects-grid > .proj-card, .contact-grid > .card, .about-flow-container > .flow-section'
+        '.bento-grid > .card, .edu-grid > .card, .projects-grid > .proj-card, .projects-list > .proj-card, .contact-grid > .card, .about-flow-container > .flow-section, .desktop-only-preview'
       );
       cards.forEach((card, idx) => {
         const capped = Math.min(idx, 5);
@@ -846,6 +846,27 @@
         card.style.translate = `${cX.toFixed(1)}px ${cY.toFixed(1)}px`;
         card.style.scale = cSc.toFixed(4);
         card.style.opacity = cOp.toFixed(3);
+      });
+    }
+
+    // Also animate standalone subpage cards directly so EVERY subpage has smooth 3D scroll depth!
+    if (!document.body.classList.contains('home-cinema-3d')) {
+      const subCards = document.querySelectorAll(
+        'body.portfolio-mode .about-flow-container > .flow-section, body.portfolio-mode .projects-list > .proj-card, body.portfolio-mode .contact-grid > .card, body.portfolio-mode .desktop-only-preview'
+      );
+      subCards.forEach((card) => {
+        const cr = card.getBoundingClientRect();
+        const cTop = cr.top + scrollLag;
+        const cBot = cr.bottom + scrollLag;
+        if (cTop > vh * 1.5 || cBot < -vh * 0.6) return;
+        const cIn = smootherstep(clamp((cTop - vh * 0.42) / (vh * 0.68), 0, 1));
+        const cOut = smootherstep(clamp((vh * 0.16 - cBot) / (vh * 0.62), 0, 1));
+        const cy = cIn * 56 - cOut * 38;
+        const csc = 1 - cIn * 0.1 - cOut * 0.08;
+        const cop = clamp(1 - cIn * 0.72 - cOut * 0.68, 0.15, 1);
+        card.style.translate = `0px ${cy.toFixed(1)}px`;
+        card.style.scale = csc.toFixed(4);
+        card.style.opacity = cop.toFixed(3);
       });
     }
 
@@ -924,7 +945,244 @@
   }
 
   /* ------------------------------------------------------------------------
-     11. Main Animation Loop
+     11. Unified 3D Continuous Shape Morph Engine (ZERO hard cuts!)
+     Every particle flies & curls smoothly from one 3D object into the next
+     as you scroll across sections on /home AND across scroll depth on subpages.
+     ------------------------------------------------------------------------ */
+  const MORPH_COUNT = isMobile ? 140 : 250;
+  const MORPH_SEEDS = [];
+  for (let i = 0; i < MORPH_COUNT; i++) {
+    MORPH_SEEDS.push({
+      u: i / MORPH_COUNT,
+      a: (i / MORPH_COUNT) * Math.PI * 2,
+      r1: ((i * 37) % 100) / 100,
+      r2: ((i * 73 + 19) % 100) / 100,
+      phase: (i * 0.41) % (Math.PI * 2),
+      size: 1.0 + (((i * 29) % 100) / 100) * 1.9,
+    });
+  }
+
+  // Build normalized 3D coordinates (roughly -1.2 .. +1.2) for each object shape
+  function sampleShape(mode, s, t) {
+    const u = s.u;
+    const a = s.a;
+    if (mode === 'halo') {
+      // Glowing tilted orbital halo ring with fine sparkle band
+      const rad = 1.05 + (s.r1 - 0.5) * 0.18;
+      const y = (s.r2 - 0.5) * 0.11 + Math.sin(a * 3 + t * 0.5) * 0.04;
+      return rotate3D([Math.cos(a + t * 0.12) * rad, y, Math.sin(a + t * 0.12) * rad], 1.06, t * 0.08, -0.14);
+    }
+    if (mode === 'ring') {
+      // Double-band concentric torus / orbital ring
+      const inner = s.r1 > 0.52;
+      const rad = inner ? 0.72 : 1.12;
+      const ang = a * (inner ? 2 : 1) + t * (inner ? -0.22 : 0.16);
+      const tiltX = inner ? 0.72 : 1.24;
+      const tiltZ = inner ? 0.42 : -0.34;
+      return rotate3D([Math.cos(ang) * rad, (s.r2 - 0.5) * 0.09, Math.sin(ang) * rad], tiltX, t * 0.18, tiltZ);
+    }
+    if (mode === 'cube') {
+      // 3D hollow cube sampled along all 12 edges + gentle breathing fracture offset
+      const idx = Math.floor(u * 12);
+      const edge = unitBoxEdges[Math.min(11, idx)];
+      const segT = (u * 12) % 1;
+      const v0 = unitBoxVerts[edge[0]];
+      const v1 = unitBoxVerts[edge[1]];
+      const breath = 0.72 + Math.sin(t * 0.55) * 0.06;
+      const ex = (v0[0] + (v1[0] - v0[0]) * segT) * breath;
+      const ey = (v0[1] + (v1[1] - v0[1]) * segT) * breath;
+      const ez = (v0[2] + (v1[2] - v0[2]) * segT) * breath;
+      // Subtle shard dispersion on alternating vertices
+      const disp = 1 + Math.sin(t * 0.8 + s.phase) * 0.08 + (s.r1 > 0.65 ? 0.14 : 0);
+      return rotate3D([ex * disp, ey * disp, ez * disp], t * 0.22 + 0.35, t * 0.31 + 0.25, 0.12);
+    }
+    if (mode === 'gyro') {
+      // 3 orthogonal intersecting gyroscope rings forming a 3D atom
+      const ringIdx = Math.floor(u * 3);
+      const ang = (u * 3 - ringIdx) * Math.PI * 2;
+      const r = ringIdx === 0 ? 1.05 : ringIdx === 1 ? 0.88 : 0.7;
+      let pt = [Math.cos(ang) * r, 0, Math.sin(ang) * r];
+      if (ringIdx === 0) pt = rotate3D(pt, t * 0.32, t * 0.18, 0);
+      else if (ringIdx === 1) pt = rotate3D(pt, -t * 0.26 + 1.05, t * 0.4, 0.6);
+      else pt = rotate3D(pt, t * 0.44 + 0.5, -t * 0.3, -0.8);
+      return pt;
+    }
+    if (mode === 'wave') {
+      // Multi-layer 3D horizontal circuit sine-waveform matrix
+      const rows = 5;
+      const row = Math.floor(u * rows);
+      const xU = (u * rows - row) * 2 - 1;
+      const yBase = (row - (rows - 1) / 2) * 0.32;
+      const y = yBase + Math.sin(xU * 4.5 + t * 0.85 + row * 0.7) * 0.18;
+      const z = Math.cos(xU * 3.0 - t * 0.6 + row * 0.5) * 0.35;
+      return rotate3D([xU * 1.45, y, z], 0.24, Math.sin(t * 0.2) * 0.18, 0);
+    }
+    if (mode === 'ribbon') {
+      // Sweeping 3D twisted Möbius-like particle ribbon
+      const strands = 5;
+      const st = Math.floor(u * strands);
+      const xU = (u * strands - st) * 2 - 1;
+      const twist = xU * Math.PI * 1.2 + t * 0.55;
+      const spread = (st - (strands - 1) / 2) * 0.14;
+      const x = xU * 1.4;
+      const y = Math.sin(xU * Math.PI * 1.8 + t * 0.6) * 0.45 + Math.cos(twist) * spread;
+      const z = Math.sin(twist) * (spread + 0.28);
+      return [x, y, z];
+    }
+    // 'helix': 3D double helix vault spiral
+    const strand = (Math.floor(u * MORPH_COUNT) % 2 === 0) ? 0 : Math.PI;
+    const yU = u * 2 - 1;
+    const ang = u * Math.PI * 5.2 + t * 0.45 + strand;
+    return [Math.cos(ang) * 0.58, yU * 1.22, Math.sin(ang) * 0.58];
+  }
+
+  // Subpage curated 3-shape journeys so EVERY subpage morphs smoothly as you scroll!
+  const SUBPAGE_JOURNEY = {
+    about:          ['ring', 'gyro', 'helix'],
+    projects:       ['cube', 'gyro', 'wave'],
+    skills:         ['gyro', 'cube', 'ribbon'],
+    education:      ['wave', 'helix', 'ring'],
+    achievements:   ['ribbon', 'halo', 'helix'],
+    certifications: ['helix', 'ring', 'cube'],
+    contact:        ['halo', 'ring', 'halo'],
+    hero:           ['halo', 'ring', 'cube'],
+  };
+
+  function getMorphState(scrollFrac) {
+    // On /home with multiple sections: morph continuously between exact adjacent sections
+    if (document.body.classList.contains('home-cinema-3d')) {
+      const secs = [...document.querySelectorAll('main > section[id]')].filter(
+        (s) => s.id !== 'home-resume-section'
+      );
+      if (secs.length >= 2) {
+        const viewMid = state.smoothScroll + state.height * 0.5;
+        let idxA = 0;
+        for (let i = 0; i < secs.length; i++) {
+          const mid = secs[i].offsetTop + secs[i].offsetHeight * 0.5;
+          if (viewMid >= mid) idxA = i;
+        }
+        const idxB = Math.min(secs.length - 1, idxA + 1);
+        const midA = secs[idxA].offsetTop + secs[idxA].offsetHeight * 0.5;
+        const midB = secs[idxB].offsetTop + secs[idxB].offsetHeight * 0.5;
+        const rawU = idxB > idxA ? clamp((viewMid - midA) / Math.max(1, midB - midA), 0, 1) : 0;
+        const u = smootherstep(rawU);
+        const actA = ACTS[resolveActForSection(secs[idxA])] || ACTS.hero;
+        const actB = ACTS[resolveActForSection(secs[idxB])] || actA;
+        return {
+          modeA: actA.mode,
+          modeB: actB.mode,
+          u,
+          rgb1: [lerp(actA.rgb[0], actB.rgb[0], u), lerp(actA.rgb[1], actB.rgb[1], u), lerp(actA.rgb[2], actB.rgb[2], u)],
+          rgb2: [lerp(actA.rgb2[0], actB.rgb2[0], u), lerp(actA.rgb2[1], actB.rgb2[1], u), lerp(actA.rgb2[2], actB.rgb2[2], u)],
+          centered: (idxA === 0 && u < 0.35),
+        };
+      }
+    }
+
+    // On subpages & intro: morph smoothly across curated 3-shape journey using scrollFrac!
+    const journey = SUBPAGE_JOURNEY[defaultPageAct] || ['halo', 'ring', 'cube'];
+    const segPos = clamp(scrollFrac, 0, 1) * (journey.length - 1);
+    const iA = Math.min(journey.length - 2, Math.floor(segPos));
+    const u = smootherstep(segPos - iA);
+    const base = ACTS[defaultPageAct] || ACTS.hero;
+    return {
+      modeA: journey[iA],
+      modeB: journey[iA + 1],
+      u,
+      rgb1: base.rgb,
+      rgb2: base.rgb2,
+      centered: isIntro || defaultPageAct === 'contact',
+    };
+  }
+
+  function renderMorphCloud(morph, fov, ox, oy) {
+    const { modeA, modeB, u, centered } = morph;
+    const baseR = Math.min(state.width, state.height) * (centered ? 0.3 : 0.255);
+    const swirl = Math.sin(u * Math.PI); // 0 at exact shapes, 1 peak mid-morph
+    const tx = centered || isMobile ? 0 : lerp(state.width * 0.21, state.width * 0.14, swirl);
+    const ty = centered ? 4 : -10 + Math.sin(state.time * 0.25) * 14;
+    const tz = 210 - state.warpBoost * 220 + swirl * 90;
+
+    // Subtle soft aura backing
+    const cProj = project(tx, ty, tz, fov, ox, oy);
+    if (cProj) {
+      const gr = baseR * cProj.s * 1.65;
+      const g = ctx.createRadialGradient(cProj.x, cProj.y, 0, cProj.x, cProj.y, gr);
+      g.addColorStop(0, rgba(state.curRgb, 0.14));
+      g.addColorStop(0.5, rgba(state.curRgb2, 0.04));
+      g.addColorStop(1, 'rgba(7,7,9,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(cProj.x, cProj.y, gr, 0, Math.PI * 2); ctx.fill();
+    }
+
+    const pts = [];
+    const mouseRx = state.smy * 0.26;
+    const mouseRy = state.smx * 0.34;
+
+    for (let i = 0; i < MORPH_COUNT; i++) {
+      const s = MORPH_SEEDS[i];
+      const pA = sampleShape(modeA, s, state.time);
+      const pB = sampleShape(modeB, s, state.time);
+
+      // Continuous interpolation with smooth curl vortex mid-morph!
+      let x = lerp(pA[0], pB[0], u);
+      let y = lerp(pA[1], pB[1], u);
+      let z = lerp(pA[2], pB[2], u);
+
+      if (swirl > 0.005) {
+        const ang = s.phase + swirl * 1.45;
+        const spread = swirl * 0.28 * (0.4 + s.r1);
+        x += Math.cos(ang) * spread;
+        y += Math.sin(ang * 1.3) * spread * 0.7;
+        z += Math.sin(ang) * spread;
+      }
+
+      const rot = rotate3D([x * baseR, y * baseR, z * baseR], mouseRx, mouseRy, 0);
+      const pr = project(tx + rot[0], ty + rot[1], tz + rot[2], fov, ox, oy);
+      if (!pr) continue;
+
+      const depthA = clamp(1 - (pr.z - (tz - baseR * 1.2)) / (baseR * 2.5), 0.18, 1);
+      const col = i % 3 === 0 ? state.curRgb2 : state.curRgb;
+      const rad = Math.max(0.8, s.size * pr.s * 1.15);
+
+      ctx.fillStyle = rgba(col, depthA * (0.78 - swirl * 0.12));
+      ctx.beginPath();
+      ctx.arc(pr.x, pr.y, rad, 0, Math.PI * 2);
+      ctx.fill();
+
+      pts.push({ x: pr.x, y: pr.y, a: depthA, i });
+    }
+
+    // Dynamic connecting wireframe strands between neighboring particles (crisper when settled, softer mid-morph)
+    const maxDist = (isMobile ? 42 : 56) * (1 - swirl * 0.25);
+    const edgeBaseAlpha = (0.34 - swirl * 0.18);
+    ctx.lineWidth = 0.85;
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i];
+      // Connect immediate sequence neighbor for clean structure (cube, wave, helix, ring)
+      if (i + 1 < pts.length) {
+        const b = pts[i + 1];
+        const d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (d < maxDist * 1.35) {
+          ctx.strokeStyle = rgba(state.curRgb, (1 - d / (maxDist * 1.35)) * Math.min(a.a, b.a) * edgeBaseAlpha);
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+      }
+      // Subtle proximity lattice lines
+      const step = isMobile ? 6 : 4;
+      for (let j = i + step; j < Math.min(pts.length, i + step * 5); j += step) {
+        const b = pts[j];
+        const d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (d < maxDist) {
+          ctx.strokeStyle = rgba(state.curRgb2, (1 - d / maxDist) * Math.min(a.a, b.a) * edgeBaseAlpha * 0.65);
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     12. Main Animation Loop
      ------------------------------------------------------------------------ */
   let lastScroll = state.scrollY;
 
@@ -941,15 +1199,23 @@
       state.smx = lerp(state.smx, state.mx, 0.045);
       state.smy = lerp(state.smy, state.my, 0.045);
 
-      // Update adaptive color act smoothly
-      const detected = detectActiveAct();
-      applyActColor(detected);
-      for (let i = 0; i < 3; i++) {
-        state.curRgb[i] = lerp(state.curRgb[i], state.tgtRgb[i], 0.032);
-        state.curRgb2[i] = lerp(state.curRgb2[i], state.tgtRgb2[i], 0.032);
-      }
-
       const scrollFrac = clamp(state.smoothScroll / Math.max(1, state.maxScroll), 0, 1);
+      const morph = getMorphState(scrollFrac);
+
+      // Smoothly blend active act color with exact morph fraction (zero color cuts!)
+      state.tgtRgb = morph.rgb1;
+      state.tgtRgb2 = morph.rgb2;
+      const detected = detectActiveAct();
+      if (state.activeActKey !== detected) {
+        state.activeActKey = detected;
+        if (railActLabel) railActLabel.textContent = (ACTS[detected] || ACTS.hero).label;
+      }
+      for (let i = 0; i < 3; i++) {
+        state.curRgb[i] = lerp(state.curRgb[i], state.tgtRgb[i], 0.045);
+        state.curRgb2[i] = lerp(state.curRgb2[i], state.tgtRgb2[i], 0.045);
+      }
+      applyActColor(detected);
+
       const fov = 560 + clamp(Math.abs(state.scrollVel) * 2, 0, 130) - state.warpBoost * 150;
       const ox = state.width * 0.5 + state.smx * 24;
       const oy = state.height * 0.5 + state.smy * 16;
@@ -959,23 +1225,7 @@
       if (!prefersReduced) {
         renderLightBeams(state.time);
         renderDust(fov, ox, oy);
-
-        const mode = (ACTS[state.activeActKey] || ACTS.hero).mode;
-        if (mode === 'halo') {
-          renderHalo(fov, ox, oy, isIntro || state.activeActKey === 'contact');
-        } else if (mode === 'ring') {
-          renderAboutGridRing(fov, ox, oy);
-        } else if (mode === 'cube') {
-          renderFracturingCube(fov, ox, oy, scrollFrac);
-        } else if (mode === 'gyro') {
-          renderGyro(fov, ox, oy);
-        } else if (mode === 'wave') {
-          renderWaveforms();
-        } else if (mode === 'ribbon') {
-          renderRibbon();
-        } else if (mode === 'helix') {
-          renderHelix(fov, ox, oy);
-        }
+        renderMorphCloud(morph, fov, ox, oy);
       }
 
       updateScrollChoreography();
