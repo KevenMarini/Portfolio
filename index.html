@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Keven Marini | Portfolio</title>
-    <link rel="stylesheet" href="style.css?v=11.0">
+    <link rel="stylesheet" href="style.css?v=15.0">
 
     <!-- BRAND NEW PREMIUM SIDEBAR STYLES -->
     <style>
@@ -192,32 +192,44 @@
 
     <div class="page-transition" id="page-transition"></div>
 
-    <!-- Loading Screen -->
-    <div id="loading-screen" class="loading-screen">
-        <h1 class="name">KEVEN MARINI</h1>
-        <div class="loading-bar-container">
-            <div class="loading-bar"></div>
-        </div>
-    </div>
+    <!-- Chip Activation Entry Loader -->
+    <canvas id="chip-trace-canvas" aria-hidden="true"></canvas>
 
-    <!-- Direct transition after loading screen (intermediate skill screen removed) -->
-    <script>
-      setTimeout(function () {
-        var loadingScreen = document.getElementById('loading-screen');
-        var overlay = document.getElementById('page-transition');
-        if (loadingScreen) loadingScreen.style.opacity = '0';
-        if (overlay) overlay.classList.add('active');
-        setTimeout(function () {
-          var nextUrl = localStorage.getItem('visitorAuth') ? '/home' : '/auth?redirect=/home';
-          window.location.href = nextUrl;
-        }, 650);
-      }, 2800);
-    </script>
+    <div id="chip-stage" class="chip-stage">
+        <div class="chip-assembly" aria-hidden="true">
+            <div class="chip-socket">
+                <span class="socket-corner sc-tl"></span>
+                <span class="socket-corner sc-tr"></span>
+                <span class="socket-corner sc-bl"></span>
+                <span class="socket-corner sc-br"></span>
+                <div class="socket-core-glow"></div>
+            </div>
+
+            <div class="chip-die">
+                <div class="chip-pins pins-top"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="chip-pins pins-bottom"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="chip-pins pins-left"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="chip-pins pins-right"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="chip-face">
+                    <span class="chip-notch"></span>
+                    <span class="chip-code">KM-01</span>
+                    <span class="chip-sub">ECE &bull; AI</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="chip-name-reveal">
+            <span class="chip-eyebrow">PORTFOLIO &copy; 2026</span>
+            <h1 class="chip-title">KEVEN <span>MARINI</span></h1>
+        </div>
+
+        <p id="chip-status" class="chip-status">INSERTING CORE MODULE...</p>
+        <button type="button" id="chip-skip" class="chip-skip">SKIP INTRO ↗</button>
+    </div>
 
     <!-- Portfolio Content Moved to home.html -->
 
-    <script src="script.js"></script>
-    <script defer src="fx-3d.js?v=5.0"></script>
+    <script defer src="chip-loader.js?v=1.0"></script>
 </body>
 
 </html>

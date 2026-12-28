@@ -1042,7 +1042,176 @@
   }
 
   /* ------------------------------------------------------------------------
-     13. Event Listeners & Init
+     13. Live Navbar Greeting + Optional Welcome Popup (replaces /auth gate)
+     ------------------------------------------------------------------------ */
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, (ch) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    }[ch]));
+  }
+
+  function getVisitorName() {
+    try {
+      const raw = localStorage.getItem('visitorAuth');
+      if (!raw) return 'Guest';
+      const parsed = JSON.parse(raw);
+      return parsed && parsed.name && parsed.name.trim() ? parsed.name.trim() : 'Guest';
+    } catch {
+      return 'Guest';
+    }
+  }
+
+  function syncNavbarGreeting(pulse) {
+    const name = getVisitorName();
+    document.querySelectorAll('.nav-right').forEach((navRight) => {
+      let greet = navRight.querySelector('.navbar-greeting');
+      if (!greet) {
+        greet = document.createElement('span');
+        greet.className = 'navbar-greeting';
+        greet.title = 'Click to personalize your name';
+        navRight.appendChild(greet);
+      }
+      greet.innerHTML = `Hi, ${escapeHtml(name)} <span style="font-size:1.1rem;">👋</span>`;
+      greet.style.cursor = 'pointer';
+      if (!greet.dataset.popupBound) {
+        greet.dataset.popupBound = '1';
+        greet.addEventListener('click', () => openWelcomePopup(true));
+      }
+      if (pulse) {
+        greet.classList.remove('greet-pulse');
+        void greet.offsetWidth;
+        greet.classList.add('greet-pulse');
+      }
+    });
+  }
+
+  let welcomeModal = null;
+  function closeWelcomePopup(markDismissed) {
+    if (markDismissed) {
+      localStorage.setItem('visitorPopupDone', '1');
+    }
+    if (welcomeModal) {
+      welcomeModal.classList.remove('is-open');
+      setTimeout(() => {
+        if (welcomeModal) {
+          welcomeModal.remove();
+          welcomeModal = null;
+        }
+      }, 360);
+    }
+    document.removeEventListener('keydown', onPopupEsc);
+  }
+
+  function onPopupEsc(e) {
+    if (e.key === 'Escape') closeWelcomePopup(true);
+  }
+
+  function openWelcomePopup(forceOpen) {
+    if (welcomeModal || isIntro) return;
+    if (!forceOpen && localStorage.getItem('visitorPopupDone') === '1') return;
+
+    let saved = { name: '', email: '', role: '' };
+    try {
+      const raw = JSON.parse(localStorage.getItem('visitorAuth') || '{}');
+      saved = {
+        name: raw.name || '',
+        email: raw.email && raw.email !== 'Not provided' ? raw.email : '',
+        role: raw.role && raw.role !== 'Guest' ? raw.role : '',
+      };
+    } catch {}
+
+    welcomeModal = document.createElement('div');
+    welcomeModal.id = 'welcome-popup-3d';
+    welcomeModal.setAttribute('role', 'dialog');
+    welcomeModal.setAttribute('aria-modal', 'true');
+    welcomeModal.setAttribute('aria-labelledby', 'wp-title');
+    welcomeModal.innerHTML = `
+      <div class="wp-card">
+        <button type="button" class="wp-close" id="wp-close" aria-label="Close popup">&times;</button>
+        <span class="wp-eyebrow">Personalize your visit &bull; All optional</span>
+        <h3 id="wp-title" class="wp-title">Welcome<span>.</span></h3>
+        <p class="wp-sub">Share your name to personalize the top bar — or close this anytime.</p>
+        <form id="wp-form" class="wp-form" novalidate>
+          <div class="wp-field">
+            <label for="wp-name">Your Name (Optional)</label>
+            <input type="text" id="wp-name" placeholder="e.g., Arjun Kumar" value="${escapeHtml(saved.name)}" autocomplete="name">
+          </div>
+          <div class="wp-field">
+            <label for="wp-email">Email ID (Optional)</label>
+            <input type="email" id="wp-email" placeholder="e.g., you@example.com" value="${escapeHtml(saved.email)}" autocomplete="email">
+          </div>
+          <div class="wp-field">
+            <label>You are a... (Optional)</label>
+            <div class="wp-roles">
+              ${['Student', 'Recruiter', 'Professor', 'Other'].map((r) => `
+                <button type="button" class="wp-role-pill ${saved.role === r ? 'is-selected' : ''}" data-role="${r}">${r}</button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="wp-actions">
+            <button type="button" id="wp-skip" class="wp-btn-skip">Skip</button>
+            <button type="submit" class="wp-btn-save">Continue ↗</button>
+          </div>
+        </form>
+      </div>
+    `;
+    document.body.appendChild(welcomeModal);
+    requestAnimationFrame(() => welcomeModal && welcomeModal.classList.add('is-open'));
+
+    let selectedRole = saved.role || '';
+    welcomeModal.querySelectorAll('.wp-role-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const role = btn.dataset.role;
+        selectedRole = selectedRole === role ? '' : role;
+        welcomeModal.querySelectorAll('.wp-role-pill').forEach((b) =>
+          b.classList.toggle('is-selected', b.dataset.role === selectedRole)
+        );
+      });
+    });
+
+    welcomeModal.addEventListener('click', (e) => {
+      if (e.target === welcomeModal) closeWelcomePopup(true);
+    });
+    welcomeModal.querySelector('#wp-close').addEventListener('click', () => closeWelcomePopup(true));
+    welcomeModal.querySelector('#wp-skip').addEventListener('click', () => closeWelcomePopup(true));
+    document.addEventListener('keydown', onPopupEsc);
+
+    welcomeModal.querySelector('#wp-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nameVal = (welcomeModal.querySelector('#wp-name').value || '').trim();
+      const emailVal = (welcomeModal.querySelector('#wp-email').value || '').trim();
+      const payload = {
+        name: nameVal,
+        email: emailVal || 'Not provided',
+        role: selectedRole || 'Guest',
+        context: 'Home Welcome Popup',
+      };
+      localStorage.setItem('visitorAuth', JSON.stringify(payload));
+      localStorage.setItem('visitorPopupDone', '1');
+      syncNavbarGreeting(true);
+
+      // Silently log to existing Formspree endpoint only if the user filled at least one field
+      if (nameVal || emailVal || selectedRole) {
+        try {
+          fetch('https://formspree.io/f/xqejpvol', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              subject: 'New Portfolio Visitor',
+              name: nameVal || 'Anonymous',
+              email: emailVal || 'Not provided',
+              role: selectedRole || 'Unspecified',
+              _replyto: emailVal || 'visitor@kevenportfolio.com',
+            }),
+          }).catch(() => {});
+        } catch {}
+      }
+      closeWelcomePopup(true);
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     14. Event Listeners & Init
      ------------------------------------------------------------------------ */
   window.addEventListener('resize', resizeCanvas, { passive: true });
   window.addEventListener('load', updateMaxScroll, { passive: true });
@@ -1068,12 +1237,28 @@
   applyActColor(defaultPageAct);
   injectEditorialDetails();
   initActRail();
+  syncNavbarGreeting(false);
   scanCards();
   animateHydratedItems();
+
+  // Trigger optional Welcome Popup cleanly AFTER the boot loading curtain fades out
+  if (path.includes('home') || document.querySelector('main > section.hero')) {
+    const maybeShowPopup = () => {
+      if (localStorage.getItem('visitorPopupDone') !== '1') {
+        setTimeout(() => openWelcomePopup(false), 550);
+      }
+    };
+    if (document.documentElement.classList.contains('boot-done')) {
+      maybeShowPopup();
+    } else {
+      window.addEventListener('portfolio:ready', maybeShowPopup, { once: true });
+    }
+  }
 
   const mo = new MutationObserver(() => {
     scanCards();
     animateHydratedItems();
+    syncNavbarGreeting(false);
     updateMaxScroll();
   });
   mo.observe(document.body, { childList: true, subtree: true });
