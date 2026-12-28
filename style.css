@@ -3133,8 +3133,15 @@ body.fx3d-active .hero.hero-entered .avatar-ring {
   animation: heroAvatarIn 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
 }
 
-body.fx3d-active .hero.hero-entered .avatar-badge {
-  animation: heroRise 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.88s both;
+/* Keep photo permanently upright (prevents counter-spin desync from heroAvatarIn) */
+body.fx3d-active .avatar-inner img {
+  animation: none !important;
+  transform: none !important;
+}
+
+/* Hide CGPA badge near hero photo */
+body.fx3d-active .avatar-badge {
+  display: none !important;
 }
 
 @keyframes heroRise {
