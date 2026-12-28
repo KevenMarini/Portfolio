@@ -68,57 +68,57 @@
     hero: {
       hex: '#ffb45e',
       rgb: [255, 180, 94],
-      rgb2: [217, 130, 54],
-      mode: 'halo',
+      rgb2: [255, 220, 160],
+      mode: 'chip',
       label: 'PORTFOLIO',
     },
     about: {
       hex: '#34d399',
       rgb: [52, 211, 153],
       rgb2: [91, 220, 255],
-      mode: 'ring',
+      mode: 'wafer',
       label: 'ABOUT',
     },
     projects: {
       hex: '#4f8eff',
       rgb: [79, 142, 255],
       rgb2: [91, 220, 255],
-      mode: 'cube',
+      mode: 'pcb',
       label: 'WORK',
     },
     skills: {
       hex: '#5bdcff',
       rgb: [91, 220, 255],
       rgb2: [170, 200, 255],
-      mode: 'gyro',
+      mode: 'gate',
       label: 'TOOLKIT',
     },
     education: {
       hex: '#f59e0b',
       rgb: [245, 158, 11],
       rgb2: [251, 113, 60],
-      mode: 'wave',
+      mode: 'scope',
       label: 'ACADEMICS',
     },
     achievements: {
       hex: '#818cf8',
       rgb: [129, 140, 248],
       rgb2: [124, 175, 255],
-      mode: 'ribbon',
+      mode: 'antenna',
       label: 'HONORS',
     },
     certifications: {
       hex: '#93c5fd',
       rgb: [147, 197, 253],
       rgb2: [226, 232, 240],
-      mode: 'helix',
+      mode: 'fpga',
       label: 'CREDENTIALS',
     },
     contact: {
       hex: '#ffb45e',
       rgb: [255, 180, 94],
       rgb2: [255, 215, 160],
-      mode: 'halo',
+      mode: 'chip',
       label: 'CONTACT',
     },
   };
@@ -945,14 +945,21 @@
   }
 
   /* ------------------------------------------------------------------------
-     11. Unified 3D Continuous Shape Morph Engine (ZERO hard cuts!)
-     Every particle flies & curls smoothly from one 3D object into the next
-     as you scroll across sections on /home AND across scroll depth on subpages.
+     11. Unified 3D ECE / VLSI Point-Cloud Morph Engine (ZERO hard cuts!)
+     Every particle morphs continuously between iconic hardware silhouettes:
+       chip    -> 3D Silicon IC / Microchip Package with 32 pins & core die
+       wafer   -> 3D Semiconductor Wafer Disc with etched VLSI die grid
+       pcb     -> 3D Multi-Layer PCB Board with IC footprint, traces & vias
+       gate    -> 3D CMOS NAND/AND Logic Gate with input/output leads
+       scope   -> 3D Oscilloscope Analog Sine + Digital Clock Waveform
+       antenna -> 3D Parabolic RF Radar Dish & Radiating Signal Arcs
+       fpga    -> 3D FPGA Logic Interconnect Array / Double Shift Lattice
      ------------------------------------------------------------------------ */
-  const MORPH_COUNT = isMobile ? 140 : 250;
+  const MORPH_COUNT = isMobile ? 160 : 320;
   const MORPH_SEEDS = [];
   for (let i = 0; i < MORPH_COUNT; i++) {
     MORPH_SEEDS.push({
+      i,
       u: i / MORPH_COUNT,
       a: (i / MORPH_COUNT) * Math.PI * 2,
       r1: ((i * 37) % 100) / 100,
@@ -962,90 +969,235 @@
     });
   }
 
-  // Build normalized 3D coordinates (roughly -1.2 .. +1.2) for each object shape
-  function sampleShape(mode, s, t) {
-    const u = s.u;
-    const a = s.a;
-    if (mode === 'halo') {
-      // Glowing tilted orbital halo ring with fine sparkle band
-      const rad = 1.05 + (s.r1 - 0.5) * 0.18;
-      const y = (s.r2 - 0.5) * 0.11 + Math.sin(a * 3 + t * 0.5) * 0.04;
-      return rotate3D([Math.cos(a + t * 0.12) * rad, y, Math.sin(a + t * 0.12) * rad], 1.06, t * 0.08, -0.14);
-    }
-    if (mode === 'ring') {
-      // Double-band concentric torus / orbital ring
-      const inner = s.r1 > 0.52;
-      const rad = inner ? 0.72 : 1.12;
-      const ang = a * (inner ? 2 : 1) + t * (inner ? -0.22 : 0.16);
-      const tiltX = inner ? 0.72 : 1.24;
-      const tiltZ = inner ? 0.42 : -0.34;
-      return rotate3D([Math.cos(ang) * rad, (s.r2 - 0.5) * 0.09, Math.sin(ang) * rad], tiltX, t * 0.18, tiltZ);
-    }
-    if (mode === 'cube') {
-      // 3D hollow cube sampled along all 12 edges + gentle breathing fracture offset
-      const idx = Math.floor(u * 12);
-      const edge = unitBoxEdges[Math.min(11, idx)];
-      const segT = (u * 12) % 1;
-      const v0 = unitBoxVerts[edge[0]];
-      const v1 = unitBoxVerts[edge[1]];
-      const breath = 0.72 + Math.sin(t * 0.55) * 0.06;
-      const ex = (v0[0] + (v1[0] - v0[0]) * segT) * breath;
-      const ey = (v0[1] + (v1[1] - v0[1]) * segT) * breath;
-      const ez = (v0[2] + (v1[2] - v0[2]) * segT) * breath;
-      // Subtle shard dispersion on alternating vertices
-      const disp = 1 + Math.sin(t * 0.8 + s.phase) * 0.08 + (s.r1 > 0.65 ? 0.14 : 0);
-      return rotate3D([ex * disp, ey * disp, ez * disp], t * 0.22 + 0.35, t * 0.31 + 0.25, 0.12);
-    }
-    if (mode === 'gyro') {
-      // 3 orthogonal intersecting gyroscope rings forming a 3D atom
-      const ringIdx = Math.floor(u * 3);
-      const ang = (u * 3 - ringIdx) * Math.PI * 2;
-      const r = ringIdx === 0 ? 1.05 : ringIdx === 1 ? 0.88 : 0.7;
-      let pt = [Math.cos(ang) * r, 0, Math.sin(ang) * r];
-      if (ringIdx === 0) pt = rotate3D(pt, t * 0.32, t * 0.18, 0);
-      else if (ringIdx === 1) pt = rotate3D(pt, -t * 0.26 + 1.05, t * 0.4, 0.6);
-      else pt = rotate3D(pt, t * 0.44 + 0.5, -t * 0.3, -0.8);
-      return pt;
-    }
-    if (mode === 'wave') {
-      // Multi-layer 3D horizontal circuit sine-waveform matrix
-      const rows = 5;
-      const row = Math.floor(u * rows);
-      const xU = (u * rows - row) * 2 - 1;
-      const yBase = (row - (rows - 1) / 2) * 0.32;
-      const y = yBase + Math.sin(xU * 4.5 + t * 0.85 + row * 0.7) * 0.18;
-      const z = Math.cos(xU * 3.0 - t * 0.6 + row * 0.5) * 0.35;
-      return rotate3D([xU * 1.45, y, z], 0.24, Math.sin(t * 0.2) * 0.18, 0);
-    }
-    if (mode === 'ribbon') {
-      // Sweeping 3D twisted Möbius-like particle ribbon
-      const strands = 5;
-      const st = Math.floor(u * strands);
-      const xU = (u * strands - st) * 2 - 1;
-      const twist = xU * Math.PI * 1.2 + t * 0.55;
-      const spread = (st - (strands - 1) / 2) * 0.14;
-      const x = xU * 1.4;
-      const y = Math.sin(xU * Math.PI * 1.8 + t * 0.6) * 0.45 + Math.cos(twist) * spread;
-      const z = Math.sin(twist) * (spread + 0.28);
-      return [x, y, z];
-    }
-    // 'helix': 3D double helix vault spiral
-    const strand = (Math.floor(u * MORPH_COUNT) % 2 === 0) ? 0 : Math.PI;
-    const yU = u * 2 - 1;
-    const ang = u * Math.PI * 5.2 + t * 0.45 + strand;
-    return [Math.cos(ang) * 0.58, yU * 1.22, Math.sin(ang) * 0.58];
+  // Helper: map fraction u in [0,1) onto a square outline of half-width h at depth z
+  function squareEdge(u, h, z) {
+    const side = Math.floor(u * 4) % 4;
+    const f = (u * 4) % 1;
+    const p = f * 2 * h - h;
+    if (side === 0) return [p, -h, z];
+    if (side === 1) return [h, p, z];
+    if (side === 2) return [-p, h, z];
+    return [-h, -p, z];
   }
 
-  // Subpage curated 3-shape journeys so EVERY subpage morphs smoothly as you scroll!
+  // Precomputed crisp 3D target coordinates for all 7 ECE / VLSI objects
+  function sampleShape(mode, s, t) {
+    const i = s.i;
+    const u = s.u;
+    const rotY = t * 0.24 + 0.35;
+    const rotX = 0.42 + Math.sin(t * 0.22) * 0.14;
+
+    if (mode === 'chip') {
+      // 3D Silicon IC / Microchip Package with recessed core die & 32 fanning pins
+      let pt;
+      if (u < 0.28) {
+        // Outer square package top bevel
+        pt = squareEdge(u / 0.28, 0.72, 0.14);
+      } else if (u < 0.48) {
+        // Outer square package bottom bevel
+        pt = squareEdge((u - 0.28) / 0.2, 0.72, -0.14);
+      } else if (u < 0.64) {
+        // Inner exposed silicon die core
+        pt = squareEdge((u - 0.48) / 0.16, 0.34, 0.19);
+      } else if (u < 0.68) {
+        // Corner Pin-1 dot + tiny die bond-pad grid
+        const col = i % 3;
+        const row = Math.floor((i % 9) / 3);
+        pt = [(col - 1) * 0.14, (row - 1) * 0.14, 0.2];
+      } else {
+        // 32 metallic IC pins (8 per side) extending outward & slightly down
+        const pinU = (u - 0.68) / 0.32;
+        const pinIdx = Math.floor(pinU * 32) % 32;
+        const side = Math.floor(pinIdx / 8);
+        const slot = (pinIdx % 8) - 3.5;
+        const along = 0.74 + (((pinU * 32) % 1) * 0.46);
+        const leadZ = along > 1.05 ? -0.12 : 0.0;
+        const pos = slot * 0.165;
+        if (side === 0) pt = [pos, -along, leadZ];
+        else if (side === 1) pt = [along, pos, leadZ];
+        else if (side === 2) pt = [pos, along, leadZ];
+        else pt = [-along, pos, leadZ];
+      }
+      return rotate3D(pt, rotX + 0.12, rotY, -0.08);
+    }
+
+    if (mode === 'wafer') {
+      // 3D Semiconductor Silicon Wafer Disc with flat notch + etched VLSI die grid
+      let pt;
+      if (u < 0.36) {
+        // Circular wafer rim with classic orientation flat at bottom
+        const ang = (u / 0.36) * Math.PI * 2;
+        const x = Math.cos(ang) * 1.12;
+        let y = Math.sin(ang) * 1.12;
+        if (y > 0.96) y = 0.96; // flat notch
+        pt = [x, y, Math.sin(ang * 2 + t * 0.5) * 0.02];
+      } else {
+        // Orthogonal grid of VLSI die cells clipped inside wafer radius
+        const gridN = 8;
+        const cell = i % (gridN * gridN);
+        const gx = ((cell % gridN) / (gridN - 1)) * 2 - 1;
+        const gy = (Math.floor(cell / gridN) / (gridN - 1)) * 2 - 1;
+        const jitterX = (s.r1 - 0.5) * 0.16;
+        const jitterY = (s.r2 - 0.5) * 0.16;
+        let x = gx * 0.98 + jitterX;
+        let y = gy * 0.98 + jitterY;
+        const d = Math.hypot(x, y);
+        if (d > 1.04) { x *= 1.0 / d; y *= 1.0 / d; }
+        if (y > 0.92) y = 0.92;
+        const pulseZ = 0.05 * Math.sin(d * 5.0 - t * 1.8);
+        pt = [x, y, pulseZ];
+      }
+      return rotate3D(pt, 0.58 + Math.sin(t * 0.25) * 0.12, t * 0.2 - 0.2, 0.08);
+    }
+
+    if (mode === 'pcb') {
+      // 3D Multi-Layer PCB Board with central IC footprint, orthogonal traces & vias
+      let pt;
+      if (u < 0.28) {
+        // Rectangular PCB outline
+        const side = Math.floor((u / 0.28) * 4) % 4;
+        const f = ((u / 0.28) * 4) % 1;
+        const bw = 1.28, bh = 0.86;
+        if (side === 0) pt = [f * 2 * bw - bw, -bh, 0];
+        else if (side === 1) pt = [bw, f * 2 * bh - bh, 0];
+        else if (side === 2) pt = [bw - f * 2 * bw, bh, 0];
+        else pt = [-bw, bh - f * 2 * bh, 0];
+      } else if (u < 0.44) {
+        // Central QFP IC package raised on the board (+Z)
+        pt = squareEdge((u - 0.28) / 0.16, 0.28, 0.18);
+      } else if (u < 0.88) {
+        // 12 radiating 45°-bent PCB copper traces from center IC to edge pads
+        const tu = (u - 0.44) / 0.44;
+        const lane = Math.floor(tu * 12) % 12;
+        const seg = (tu * 12) % 1;
+        const side = Math.floor(lane / 3);
+        const offset = ((lane % 3) - 1) * 0.19;
+        const reach = 0.28 + seg * 0.88;
+        const bend = seg > 0.55 ? (seg - 0.55) * 0.35 * (lane % 2 === 0 ? 1 : -1) : 0;
+        if (side === 0) pt = [offset + bend, -Math.min(0.8, reach), 0.04];
+        else if (side === 1) pt = [Math.min(1.22, reach), offset + bend, 0.04];
+        else if (side === 2) pt = [offset + bend, Math.min(0.8, reach), 0.04];
+        else pt = [-Math.min(1.22, reach), offset + bend, 0.04];
+      } else {
+        // 4 corner mounting holes & via pads (slightly stacked Z for multilayer feel)
+        const c = i % 4;
+        const ang = (u - 0.88) / 0.12 * Math.PI * 2;
+        const mx = (c % 2 === 0 ? -1 : 1) * 1.1;
+        const my = (c < 2 ? -1 : 1) * 0.68;
+        pt = [mx + Math.cos(ang) * 0.1, my + Math.sin(ang) * 0.1, 0.02];
+      }
+      return rotate3D(pt, 0.62 + Math.sin(t * 0.22) * 0.1, t * 0.22, -0.1);
+    }
+
+    if (mode === 'gate') {
+      // 3D Iconic NAND/AND Logic Gate Symbol with input leads & output bubble
+      let pt;
+      if (u < 0.22) {
+        // Flat back vertical edge of gate
+        const f = u / 0.22;
+        pt = [-0.45, f * 1.1 - 0.55, 0];
+      } else if (u < 0.62) {
+        // Curved dome front of AND/NAND gate
+        const f = (u - 0.22) / 0.4;
+        const ang = (f - 0.5) * Math.PI;
+        pt = [-0.45 + Math.cos(ang) * 0.85, Math.sin(ang) * 0.55, 0.08 * Math.sin(ang * 2)];
+      } else if (u < 0.72) {
+        // Output inversion bubble (NAND)
+        const ang = ((u - 0.62) / 0.1) * Math.PI * 2;
+        pt = [0.54 + Math.cos(ang) * 0.14, Math.sin(ang) * 0.14, 0.06];
+      } else if (u < 0.84) {
+        // Input lead A (top left)
+        const f = (u - 0.72) / 0.12;
+        pt = [-1.18 + f * 0.73, -0.26, 0];
+      } else if (u < 0.94) {
+        // Input lead B (bottom left)
+        const f = (u - 0.84) / 0.1;
+        pt = [-1.18 + f * 0.73, 0.26, 0];
+      } else {
+        // Output lead (right)
+        const f = (u - 0.94) / 0.06;
+        pt = [0.68 + f * 0.55, 0, 0];
+      }
+      return rotate3D(pt, 0.16 + Math.sin(t * 0.28) * 0.12, Math.sin(t * 0.32) * 0.42, -0.05);
+    }
+
+    if (mode === 'scope') {
+      // 3D Oscilloscope Dual Channel: analog sine wave + crisp digital square clock
+      const isClock = u >= 0.5;
+      if (!isClock) {
+        const f = u / 0.5;
+        const x = f * 2.6 - 1.3;
+        const y = -0.32 + Math.sin(f * Math.PI * 4 + t * 1.4) * 0.34;
+        const z = Math.cos(f * Math.PI * 2 + t * 0.6) * 0.18;
+        return rotate3D([x, y, z], 0.18, Math.sin(t * 0.2) * 0.2, 0);
+      } else {
+        const f = (u - 0.5) / 0.5;
+        const x = f * 2.6 - 1.3;
+        const sq = Math.sin(f * Math.PI * 6 - t * 1.8) >= 0 ? -0.22 : 0.22;
+        const y = 0.36 + sq;
+        const z = -0.14;
+        return rotate3D([x, y, z], 0.18, Math.sin(t * 0.2) * 0.2, 0);
+      }
+    }
+
+    if (mode === 'antenna') {
+      // 3D Parabolic RF Radar Dish + Feed Horn + Radiating Signal Arcs
+      let pt;
+      if (u < 0.56) {
+        // Curved parabolic dish surface
+        const du = u / 0.56;
+        const r = Math.sqrt(du) * 0.92;
+        const ang = du * Math.PI * 14 + t * 0.25;
+        const x = Math.cos(ang) * r;
+        const y = Math.sin(ang) * r;
+        const z = r * r * 0.46 - 0.35;
+        pt = [x, y, z];
+      } else if (u < 0.68) {
+        // Feed horn tripod stalk sticking forward
+        const f = (u - 0.56) / 0.12;
+        const leg = i % 3;
+        const la = (leg / 3) * Math.PI * 2;
+        pt = [Math.cos(la) * 0.55 * (1 - f), Math.sin(la) * 0.55 * (1 - f), f * 0.72 - 0.2];
+      } else {
+        // 3 pulsing concentric RF wave rings radiating forward from feed horn
+        const wu = (u - 0.68) / 0.32;
+        const ring = Math.floor(wu * 3) % 3;
+        const ang = ((wu * 3) % 1) * Math.PI * 2;
+        const wave = ((t * 0.55 + ring * 0.33) % 1);
+        const rr = 0.2 + wave * 0.95;
+        pt = [Math.cos(ang) * rr, Math.sin(ang) * rr, 0.55 + wave * 0.85];
+      }
+      return rotate3D(pt, 0.28 + Math.sin(t * 0.24) * 0.14, -0.45 + Math.sin(t * 0.18) * 0.3, 0);
+    }
+
+    // 'fpga': 3D Multi-Layer FPGA Logic Block Matrix / Shift-Register Cube Lattice
+    const layers = 4;
+    const cols = 4;
+    const layer = i % layers;
+    const col = Math.floor(i / layers) % cols;
+    const row = Math.floor(i / (layers * cols)) % 4;
+    const fx = (col / (cols - 1) - 0.5) * 1.45;
+    const fy = (row / 3 - 0.5) * 1.45;
+    const fz = (layer / (layers - 1) - 0.5) * 1.05;
+    const jitter = (s.r1 - 0.5) * 0.08;
+    return rotate3D(
+      [fx + jitter, fy + Math.sin(t * 0.8 + s.phase) * 0.04, fz],
+      0.34 + t * 0.16,
+      t * 0.26,
+      0.1
+    );
+  }
+
+  // Subpage curated 3-object ECE hardware journeys so EVERY subpage morphs smoothly as you scroll!
   const SUBPAGE_JOURNEY = {
-    about:          ['ring', 'gyro', 'helix'],
-    projects:       ['cube', 'gyro', 'wave'],
-    skills:         ['gyro', 'cube', 'ribbon'],
-    education:      ['wave', 'helix', 'ring'],
-    achievements:   ['ribbon', 'halo', 'helix'],
-    certifications: ['helix', 'ring', 'cube'],
-    contact:        ['halo', 'ring', 'halo'],
-    hero:           ['halo', 'ring', 'cube'],
+    about:          ['wafer', 'chip', 'pcb'],
+    projects:       ['pcb', 'chip', 'scope'],
+    skills:         ['gate', 'wafer', 'pcb'],
+    education:      ['scope', 'gate', 'wafer'],
+    achievements:   ['antenna', 'scope', 'chip'],
+    certifications: ['fpga', 'wafer', 'chip'],
+    contact:        ['chip', 'antenna', 'chip'],
+    hero:           ['chip', 'wafer', 'pcb'],
   };
 
   function getMorphState(scrollFrac) {
