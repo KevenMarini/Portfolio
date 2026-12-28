@@ -102,37 +102,7 @@ h1, h2, h3, .nav-logo, .tech-font {
 /* ==========================================================================
    Preloader
    ========================================================================== */
-#global-preloader {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background: var(--bg-dark);
-    z-index: 99999999;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    transition: opacity 0.5s ease, visibility 0.5s ease;
-}
-.preloader-spinner {
-    width: 60px;
-    height: 60px;
-    border: 5px solid rgba(0, 242, 254, 0.1);
-    border-top-color: var(--accent-cyan);
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
-    margin-bottom: 20px;
-}
-#global-preloader::after {
-    content: "PAGE LOADING...";
-    font-size: 0.9rem;
-    letter-spacing: 3px;
-    color: var(--accent-cyan);
-    font-weight: 600;
-    animation: pulse 1.5s infinite;
-}
+
 @keyframes spin { 
     100% { transform: rotate(360deg); } 
 }
