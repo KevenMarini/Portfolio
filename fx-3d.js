@@ -1241,17 +1241,10 @@
   scanCards();
   animateHydratedItems();
 
-  // Trigger optional Welcome Popup cleanly AFTER the boot loading curtain fades out
+  // Show the optional Welcome Popup cleanly on /home without waiting on any blocking curtain
   if (path.includes('home') || document.querySelector('main > section.hero')) {
-    const maybeShowPopup = () => {
-      if (localStorage.getItem('visitorPopupDone') !== '1') {
-        setTimeout(() => openWelcomePopup(false), 550);
-      }
-    };
-    if (document.documentElement.classList.contains('boot-done')) {
-      maybeShowPopup();
-    } else {
-      window.addEventListener('portfolio:ready', maybeShowPopup, { once: true });
+    if (localStorage.getItem('visitorPopupDone') !== '1') {
+      setTimeout(() => openWelcomePopup(false), 750);
     }
   }
 

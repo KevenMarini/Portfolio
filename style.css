@@ -2891,79 +2891,9 @@ body.fx3d-active .data-load-3d {
   }
 }
 
-/* --------------------------------------------------------------------------
-   NO-FLASH BOOT LOADING CURTAIN (Hides page until data & 3D are ready)
-   -------------------------------------------------------------------------- */
-html.boot-pending body {
-  overflow: hidden !important;
-}
-
-html.boot-pending body > *:not(#site-boot-loader) {
-  opacity: 0 !important;
-  visibility: hidden !important;
-}
-
+/* Non-blocking boot: never hide page content */
 #site-boot-loader {
-  position: fixed;
-  inset: 0;
-  z-index: 2147483000;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 22px;
-  background: radial-gradient(circle at 50% 45%, rgba(255, 180, 94, 0.08) 0%, #070709 62%);
-  transition: opacity 0.55s ease, visibility 0.55s ease;
-}
-
-#site-boot-loader.is-hidden {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-.boot-chip-wrap {
-  position: relative;
-  width: 78px;
-  height: 78px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.boot-chip-ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 18px;
-  border: 2px solid rgba(255, 180, 94, 0.18);
-  border-top-color: #ffb45e;
-  border-right-color: rgba(255, 220, 170, 0.65);
-  box-shadow: 0 0 28px rgba(255, 180, 94, 0.18);
-  animation: bootSpin 1.35s linear infinite;
-}
-
-.boot-chip-code {
-  font-family: var(--font-display);
-  font-size: 1.55rem;
-  letter-spacing: 2px;
-  color: #ffb45e;
-}
-
-.boot-chip-label {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 3.2px;
-  color: rgba(244, 245, 249, 0.72);
-  animation: bootPulse 1.5s ease-in-out infinite;
-}
-
-@keyframes bootSpin {
-  to { transform: rotate(360deg); }
-}
-
-@keyframes bootPulse {
-  0%, 100% { opacity: 0.55; }
-  50% { opacity: 1; }
+  display: none !important;
 }
 
 /* --------------------------------------------------------------------------
