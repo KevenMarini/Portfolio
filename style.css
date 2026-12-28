@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@600;700&family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@300;400;500;700&display=swap');
 
 :root {
@@ -1809,4 +1810,1091 @@ img.footer-logo-img {
   border-top-color: var(--accent-cyan);
   animation: spin 1s linear infinite;
   margin: 0 auto;
+}
+
+/* ==========================================================================
+   CINEMATIC PRISM STUDIO — Reference-Inspired 3D Adaptive Design System
+   Inspired by moody film-reel 3D portfolios (itzsudan-portfolio aesthetic):
+   - 4-font editorial pairing: Anton / Caveat / IBM Plex Mono / DM Sans
+   - Dynamic section-adaptive accent colors synced live via --act-accent
+   - Subtle film grain, diagonal volumetric rays, ghosted outline numerals
+   - Tactile iridescent hairline borders & mechanical split-flap tiles
+   - Scoped to body.fx3d-active so admin.html stays 100% untouched.
+   ========================================================================== */
+
+:root {
+  --act-rgb: 255, 180, 94;
+  --act-rgb2: 217, 130, 54;
+  --act-accent: #ffb45e;
+  --act-accent2: #d98236;
+  --cinema-bg: #070709;
+  --cinema-panel: rgba(14, 15, 22, 0.64);
+  --cinema-text: #f4f5f9;
+  --cinema-muted: #98a4b8;
+  --font-display: 'Anton', 'Space Grotesk', sans-serif;
+  --font-marker: 'Caveat', cursive;
+  --font-mono: 'IBM Plex Mono', monospace;
+  --font-body: 'DM Sans', 'Outfit', sans-serif;
+}
+
+/* Full-Viewport Persistent 3D Canvas */
+#bg-3d-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -2;
+  pointer-events: none;
+  display: block;
+}
+
+/* Fine Film-Grain Overlay */
+#cinema-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+}
+
+body.fx3d-active {
+  background-color: var(--cinema-bg);
+  background-image: radial-gradient(
+    ellipse 85% 60% at 50% 0%,
+    rgba(var(--act-rgb), 0.12),
+    transparent 68%
+  );
+  color: var(--cinema-text);
+  font-family: var(--font-body);
+  overflow-x: clip;
+}
+
+/* Hide old neon blobs so volumetric 3D scene owns the mood */
+body.fx3d-active .prism-bg {
+  display: none;
+}
+
+/* Subtle top-edge accent progress line across viewport */
+body.fx3d-active .scroll-progress {
+  position: fixed;
+  top: 0;
+  bottom: auto;
+  left: 0;
+  height: 2.5px;
+  z-index: 10001;
+  background: linear-gradient(90deg, var(--act-accent), var(--act-accent2));
+  box-shadow: 0 0 14px rgba(var(--act-rgb), 0.85);
+}
+
+/* --------------------------------------------------------------------------
+   FLOATING OBSIDIAN PILL NAVBAR (Preserves Logo -> Menu -> Homepage Left)
+   -------------------------------------------------------------------------- */
+body.fx3d-active nav {
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(94%, 1340px);
+  padding: 12px 24px;
+  border-radius: 999px;
+  background: rgba(11, 12, 16, 0.72);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease, top 0.35s ease;
+}
+
+body.fx3d-active nav.nav-scrolled {
+  top: 10px;
+  background: rgba(8, 9, 13, 0.88);
+  border-color: rgba(var(--act-rgb), 0.32);
+  box-shadow:
+    0 22px 55px rgba(0, 0, 0, 0.82),
+    0 0 32px rgba(var(--act-rgb), 0.1);
+}
+
+body.fx3d-active .homepage-link {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--cinema-muted);
+}
+body.fx3d-active .homepage-link:hover {
+  color: var(--act-accent);
+  text-shadow: 0 0 14px rgba(var(--act-rgb), 0.45);
+}
+
+body.fx3d-active .nav-links {
+  gap: 26px;
+}
+
+body.fx3d-active .nav-links a {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+  color: rgba(244, 245, 249, 0.62);
+}
+
+body.fx3d-active .nav-links a:hover,
+body.fx3d-active .nav-links a.active {
+  color: var(--act-accent);
+}
+
+body.fx3d-active .nav-links a::after {
+  background: var(--act-accent);
+  box-shadow: 0 0 10px rgba(var(--act-rgb), 0.7);
+}
+
+body.fx3d-active img.nav-logo-img {
+  border: 1.5px solid var(--act-accent);
+  box-shadow: 0 0 18px rgba(var(--act-rgb), 0.25);
+  transition: transform 0.35s ease, border-color 0.35s ease;
+}
+
+body.fx3d-active .navbar-greeting {
+  font-family: var(--font-mono) !important;
+  font-size: 0.76rem !important;
+  color: var(--act-accent) !important;
+  background: rgba(var(--act-rgb), 0.08) !important;
+  border: 1px solid rgba(var(--act-rgb), 0.28) !important;
+  border-radius: 999px !important;
+  letter-spacing: 0.6px;
+}
+
+/* --------------------------------------------------------------------------
+   EDITORIAL 4-FONT TYPOGRAPHY SYSTEM
+   -------------------------------------------------------------------------- */
+body.fx3d-active .marker-eyebrow {
+  display: inline-block;
+  font-family: var(--font-marker);
+  font-weight: 700;
+  font-size: clamp(1.9rem, 3.6vw, 2.8rem);
+  color: var(--act-accent);
+  transform: rotate(-4deg);
+  line-height: 1;
+  margin-bottom: 6px;
+  position: relative;
+  text-shadow: 0 6px 24px rgba(var(--act-rgb), 0.35);
+}
+
+body.fx3d-active .marker-eyebrow::after {
+  content: "";
+  display: block;
+  width: 108%;
+  height: 3px;
+  background: var(--act-accent);
+  border-radius: 999px;
+  margin-top: 2px;
+  transform: rotate(1.5deg);
+  opacity: 0.85;
+}
+
+body.fx3d-active .section-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--act-accent);
+  background: none;
+  border: none;
+  padding: 0;
+  margin-bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+body.fx3d-active .section-label::before {
+  content: "";
+  width: 24px;
+  height: 1px;
+  background: var(--act-accent);
+  opacity: 0.8;
+}
+
+body.fx3d-active .section-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  font-size: clamp(2.9rem, 6vw, 5.2rem);
+  line-height: 0.96;
+  letter-spacing: 1px;
+  color: var(--cinema-text);
+  margin-bottom: 48px;
+}
+
+body.fx3d-active .section-title span {
+  opacity: 1;
+  color: var(--act-accent);
+  background: none;
+  -webkit-text-fill-color: initial;
+}
+
+/* Huge ghosted outline section numerals ("01", "02", ...) */
+body.fx3d-active main > section {
+  position: relative;
+  transform-origin: center top;
+  will-change: transform, opacity;
+}
+
+body.fx3d-active .ghost-num-3d {
+  position: absolute;
+  top: 40px;
+  right: 4%;
+  font-family: var(--font-display);
+  font-size: clamp(7rem, 18vw, 15rem);
+  line-height: 0.8;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(var(--act-rgb), 0.16);
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+  letter-spacing: 4px;
+}
+
+body.fx3d-active main > section > *:not(.ghost-num-3d):not(.hero-scroll-cue) {
+  position: relative;
+  z-index: 1;
+}
+
+/* --------------------------------------------------------------------------
+   INTRO SCREEN (index.html) & AUTH TERMINAL (auth.html)
+   -------------------------------------------------------------------------- */
+body.fx3d-active.intro-mode {
+  background-color: #070709;
+  background-image: radial-gradient(
+    ellipse 95% 85% at 50% 48%,
+    rgba(255, 180, 94, 0.1) 0%,
+    rgba(255, 180, 94, 0.03) 45%,
+    #070709 85%
+  );
+}
+
+body.fx3d-active .loading-screen {
+  transition: opacity 0.6s ease;
+}
+
+body.fx3d-active .loading-screen .name {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(3.6rem, 11vw, 8.2rem);
+  letter-spacing: 3px;
+  line-height: 0.95;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #fff6e6 0%, #ffb45e 58%, #9e5f1e 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 18px 40px rgba(255, 180, 94, 0.25));
+}
+
+body.fx3d-active .loading-bar-container {
+  width: 280px;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+}
+
+body.fx3d-active .loading-bar {
+  background: linear-gradient(90deg, #ffb45e, #ffd89b);
+  box-shadow: 0 0 18px rgba(255, 180, 94, 0.7);
+}
+
+body.fx3d-active #main-content {
+  position: relative;
+  z-index: 2;
+  padding: 56px 64px;
+  border-radius: 28px;
+  background: rgba(10, 10, 14, 0.45);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 180, 94, 0.2);
+  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.78);
+  transform-style: preserve-3d;
+  max-width: 90vw;
+}
+
+body.fx3d-active .skill-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-size: clamp(2rem, 4.5vw, 3.4rem);
+  color: #ffb45e;
+  text-shadow: 0 0 28px rgba(255, 180, 94, 0.35);
+}
+
+body.fx3d-active .enter-btn {
+  background: #ffb45e;
+  color: #09090b;
+  border: none;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 2px;
+  padding: 16px 40px;
+  border-radius: 999px;
+  box-shadow: 0 14px 40px rgba(255, 180, 94, 0.32);
+}
+
+body.fx3d-active .enter-btn:hover {
+  background: #ffc884;
+  transform: translateY(-4px) scale(1.03);
+  box-shadow: 0 20px 50px rgba(255, 180, 94, 0.5);
+}
+
+body.fx3d-active .page-transition {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(255, 180, 94, 0.3) 0%, #070709 70%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 9999999;
+  transition: opacity 0.6s ease;
+}
+body.fx3d-active .page-transition.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+body.fx3d-active .visitor-terminal {
+  background: rgba(7, 7, 9, 0.35);
+  backdrop-filter: blur(8px);
+}
+
+body.fx3d-active .terminal-window {
+  background: rgba(12, 12, 16, 0.7);
+  border: 1px solid rgba(255, 180, 94, 0.22);
+  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.85);
+}
+
+body.fx3d-active .prompt-symbol {
+  background: none;
+  -webkit-text-fill-color: initial;
+  color: #ffb45e;
+}
+
+body.fx3d-active .terminal-next-btn {
+  background: #ffb45e;
+  color: #09090b;
+  font-family: var(--font-mono);
+  letter-spacing: 1.5px;
+  box-shadow: 0 12px 32px rgba(255, 180, 94, 0.28);
+}
+
+/* --------------------------------------------------------------------------
+   HERO SECTION (Amber-Gold Cinema Centerpiece)
+   -------------------------------------------------------------------------- */
+body.fx3d-active .hero {
+  min-height: 100vh;
+  perspective: 1400px;
+  transform-style: preserve-3d;
+  padding-top: 120px;
+  padding-bottom: 90px;
+}
+
+body.fx3d-active .hero-text {
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+}
+
+body.fx3d-active .hero-badge {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  background: rgba(var(--act-rgb), 0.1);
+  border: 1px solid rgba(var(--act-rgb), 0.35);
+  color: var(--act-accent);
+  margin-bottom: 24px;
+}
+
+body.fx3d-active .hero-badge span {
+  background: var(--act-accent);
+  box-shadow: 0 0 12px var(--act-accent);
+}
+
+body.fx3d-active .hero h1 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(4.2rem, 9.5vw, 7.8rem);
+  line-height: 0.88;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--cinema-text);
+  margin-bottom: 22px;
+  text-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
+}
+
+body.fx3d-active .hero h1 span {
+  background: linear-gradient(180deg, #fff9f0 0%, #e7d4ba 60%, var(--act-accent) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+body.fx3d-active .hero-sub {
+  font-family: var(--font-body);
+  font-size: 1.15rem;
+  color: var(--cinema-muted);
+  max-width: 520px;
+  margin-bottom: 30px;
+}
+
+body.fx3d-active .hero-contact a,
+body.fx3d-active .hero-contact span {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: rgba(244, 245, 249, 0.68);
+}
+body.fx3d-active .hero-contact a:hover {
+  color: var(--act-accent);
+}
+
+body.fx3d-active .btn-primary {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.92rem;
+  padding: 15px 30px;
+  border-radius: 999px;
+  background: var(--act-accent);
+  color: #08090c;
+  border: none;
+  box-shadow: 0 12px 32px rgba(var(--act-rgb), 0.28);
+  transition: transform 0.25s ease, box-shadow 0.3s ease, background 0.35s ease;
+  cursor: pointer;
+}
+body.fx3d-active .btn-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 44px rgba(var(--act-rgb), 0.45);
+}
+
+body.fx3d-active .btn-ghost {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.92rem;
+  padding: 15px 28px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: var(--cinema-text);
+  backdrop-filter: blur(12px);
+}
+body.fx3d-active .btn-ghost:hover {
+  border-color: var(--act-accent);
+  color: var(--act-accent);
+  background: rgba(var(--act-rgb), 0.08);
+}
+
+/* Hero Avatar — Amber Lanyard/Cinema Halo Frame */
+body.fx3d-active .avatar-wrap {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+body.fx3d-active .avatar-ring {
+  background: conic-gradient(from 40deg, var(--act-accent), rgba(255, 255, 255, 0.12), var(--act-accent2), rgba(255, 255, 255, 0.08), var(--act-accent));
+  padding: 3px;
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.8),
+    0 0 65px rgba(var(--act-rgb), 0.22);
+}
+
+body.fx3d-active .avatar-badge {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  letter-spacing: 1px;
+  background: rgba(12, 12, 16, 0.9);
+  border: 1px solid rgba(var(--act-rgb), 0.45);
+  color: var(--act-accent);
+  border-radius: 12px;
+  padding: 12px 20px;
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  transform: translateZ(50px);
+}
+
+/* Scroll to explore cue in bottom right of Hero */
+.hero-scroll-cue {
+  position: absolute;
+  right: 5%;
+  bottom: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 2.2px;
+  color: rgba(244, 245, 249, 0.65);
+  transition: color 0.3s ease;
+}
+.hero-scroll-cue i {
+  font-style: normal;
+  color: var(--act-accent);
+  font-size: 1rem;
+  animation: cueBob 2s ease-in-out infinite;
+}
+.hero-scroll-cue:hover {
+  color: var(--act-accent);
+}
+@keyframes cueBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(6px); }
+}
+
+/* --------------------------------------------------------------------------
+   TACTILE 3D CARDS WITH IRIDESCENT HAIRLINE BORDERS
+   -------------------------------------------------------------------------- */
+body.fx3d-active .card,
+body.fx3d-active .proj-card,
+body.fx3d-active .edu-card,
+body.fx3d-active .flow-section {
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.055) 0%,
+    rgba(11, 12, 18, 0.72) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 22px;
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.58),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transform-style: preserve-3d;
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+body.fx3d-active .flow-section {
+  padding: 36px 40px;
+  position: relative;
+  overflow: hidden;
+}
+
+body.fx3d-active .card h3,
+body.fx3d-active .proj-card h3,
+body.fx3d-active .edu-degree {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  font-size: 1.55rem;
+  color: var(--cinema-text);
+}
+
+body.fx3d-active .flow-section h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--act-accent);
+  border-bottom-color: rgba(var(--act-rgb), 0.2);
+}
+
+body.fx3d-active .card-3d {
+  will-change: transform;
+  overflow: hidden;
+  position: relative;
+}
+body.fx3d-active .card-3d::after {
+  display: none;
+}
+
+.card-3d-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(
+    340px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(var(--act-rgb), 0.2),
+    rgba(255, 255, 255, 0.05) 35%,
+    transparent 68%
+  );
+  z-index: 1;
+}
+body.fx3d-active .card-3d.is-tilting .card-3d-glare {
+  opacity: 1;
+}
+
+body.fx3d-active .card-3d.is-tilting,
+body.fx3d-active .card:hover,
+body.fx3d-active .proj-card:hover,
+body.fx3d-active .edu-card:hover,
+body.fx3d-active .flow-section:hover {
+  border-color: rgba(var(--act-rgb), 0.48);
+  box-shadow:
+    0 32px 75px rgba(0, 0, 0, 0.72),
+    0 0 36px rgba(var(--act-rgb), 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
+}
+body.fx3d-active .card-3d:hover {
+  transform: none;
+}
+body.fx3d-active .card > *:not(.card-3d-glare),
+body.fx3d-active .flow-section > *:not(.card-3d-glare) {
+  position: relative;
+  z-index: 2;
+}
+
+/* Stats, Chips, Pills & Education Score Boxes (Split-flap nod!) */
+body.fx3d-active .stat-num {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 1px;
+  color: var(--act-accent);
+  font-size: 3rem;
+}
+
+body.fx3d-active .stat-label,
+body.fx3d-active .edu-inst,
+body.fx3d-active .edu-year,
+body.fx3d-active .proj-date,
+body.fx3d-active .proj-tag {
+  font-family: var(--font-mono);
+}
+
+body.fx3d-active .edu-inst {
+  color: var(--act-accent);
+  font-size: 0.78rem;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+body.fx3d-active .edu-score-box {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 50%, rgba(0, 0, 0, 0.35) 51%, rgba(20, 20, 26, 0.85) 100%);
+  border: 1px solid rgba(var(--act-rgb), 0.32);
+  border-radius: 12px;
+  padding: 12px 18px;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+}
+
+body.fx3d-active .edu-score {
+  font-family: var(--font-display);
+  font-weight: 400;
+  color: var(--act-accent);
+  letter-spacing: 1px;
+}
+
+body.fx3d-active .chip,
+body.fx3d-active .pill {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  padding: 9px 18px;
+}
+
+body.fx3d-active .chip:hover,
+body.fx3d-active .pill:hover {
+  background: var(--act-accent);
+  color: #070709;
+  border-color: var(--act-accent);
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(var(--act-rgb), 0.35);
+}
+
+body.fx3d-active .home-projects-grid::-webkit-scrollbar-thumb {
+  background: linear-gradient(90deg, var(--act-accent), var(--act-accent2)) !important;
+}
+
+/* --------------------------------------------------------------------------
+   SPLIT-FLAP DISPLAY TILES (Contact "T A L K" Centerpiece)
+   -------------------------------------------------------------------------- */
+.flap-header {
+  text-align: center;
+  margin-bottom: 44px;
+}
+
+.flap-word {
+  display: inline-flex;
+  gap: 12px;
+  margin-top: 10px;
+  perspective: 900px;
+}
+
+.flap-tile {
+  position: relative;
+  width: clamp(56px, 9vw, 88px);
+  height: clamp(72px, 11.5vw, 112px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 5.8vw, 4.4rem);
+  color: #ffb45e;
+  background: linear-gradient(180deg, #1b1d24 0%, #14151b 48.5%, #090a0d 50%, #15171e 51.5%, #111218 100%);
+  border: 1px solid rgba(255, 180, 94, 0.28);
+  border-radius: 12px;
+  box-shadow:
+    0 22px 45px rgba(0, 0, 0, 0.7),
+    0 0 28px rgba(255, 180, 94, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transition: transform 0.45s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.flap-tile::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  background: rgba(0, 0, 0, 0.85);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.flap-tile:hover {
+  transform: rotateX(-14deg) translateY(-6px);
+  border-color: rgba(255, 180, 94, 0.65);
+}
+
+/* Contact inputs tactile amber focus */
+body.fx3d-active .contact-form input,
+body.fx3d-active .contact-form textarea {
+  font-family: var(--font-body);
+  background: rgba(7, 8, 12, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+body.fx3d-active .contact-form input:focus,
+body.fx3d-active .contact-form textarea:focus {
+  border-color: var(--act-accent);
+  box-shadow: 0 0 0 3px rgba(var(--act-rgb), 0.16);
+}
+body.fx3d-active .info-icon {
+  background: rgba(var(--act-rgb), 0.12);
+  border-color: rgba(var(--act-rgb), 0.32);
+  color: var(--act-accent);
+}
+body.fx3d-active .info-content span {
+  font-family: var(--font-mono);
+}
+
+/* --------------------------------------------------------------------------
+   RIGHT-EDGE ADAPTIVE ACT PROGRESS RAIL
+   -------------------------------------------------------------------------- */
+#depth-hud-3d {
+  position: fixed;
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  user-select: none;
+}
+
+.depth-hud-tag {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 2.5px;
+  color: var(--act-accent);
+  opacity: 0.85;
+}
+
+.depth-hud-track {
+  position: relative;
+  width: 2.5px;
+  height: 150px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+}
+
+.depth-hud-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 0%;
+  border-radius: 999px;
+  background: var(--act-accent);
+  box-shadow: 0 0 12px rgba(var(--act-rgb), 0.75);
+}
+
+.depth-hud-bead {
+  position: absolute;
+  left: 50%;
+  top: 0%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #070709;
+  border: 2px solid var(--act-accent);
+  box-shadow: 0 0 14px rgba(var(--act-rgb), 0.9);
+  transform: translate(-50%, -50%);
+}
+
+.depth-hud-dot {
+  position: absolute;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  transition: transform 0.25s ease, background 0.25s ease;
+}
+
+.depth-hud-dot:hover,
+.depth-hud-dot.is-active {
+  background: var(--act-accent);
+  transform: translate(-50%, -50%) scale(1.7);
+}
+
+.depth-hud-pct {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: rgba(244, 245, 249, 0.7);
+}
+
+@media (max-width: 1024px) {
+  #depth-hud-3d,
+  .hero-scroll-cue {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   SIDEBAR & FOOTER (Preserve Left Anchor & Structure)
+   -------------------------------------------------------------------------- */
+body.fx3d-active #premium-sidebar {
+  background: rgba(8, 9, 13, 0.95) !important;
+  backdrop-filter: blur(26px) !important;
+  border-right: 1px solid rgba(var(--act-rgb), 0.25) !important;
+}
+body.fx3d-active #premium-sidebar .ps-name {
+  font-family: var(--font-display) !important;
+  font-weight: 400 !important;
+  letter-spacing: 3px !important;
+}
+body.fx3d-active #premium-sidebar .ps-line {
+  background: var(--act-accent) !important;
+  height: 3px !important;
+}
+body.fx3d-active #premium-sidebar .ps-links a {
+  font-family: var(--font-display) !important;
+  font-weight: 400 !important;
+  letter-spacing: 2px !important;
+}
+body.fx3d-active #premium-sidebar .ps-links a:hover {
+  color: var(--act-accent) !important;
+}
+
+body.fx3d-active .premium-footer {
+  background: rgba(5, 5, 8, 0.85);
+  border-top: 1px solid rgba(var(--act-rgb), 0.2);
+}
+body.fx3d-active .footer-brand h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 2px;
+}
+body.fx3d-active .footer-section h4::after {
+  background: var(--act-accent);
+}
+body.fx3d-active .footer-section a:hover {
+  color: var(--act-accent);
+}
+body.fx3d-active img.footer-logo-img {
+  border-color: var(--act-accent);
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  body.fx3d-active *,
+  body.fx3d-active *::before,
+  body.fx3d-active *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 768px) {
+  body.fx3d-active nav {
+    top: 10px;
+    width: 95%;
+    padding: 11px 16px;
+  }
+  body.fx3d-active #main-content {
+    padding: 36px 24px;
+  }
+  body.fx3d-active .flow-section {
+    padding: 26px 22px;
+  }
+}
+
+/* Make section action links follow the active act accent color */
+body.fx3d-active main section a:not(.btn-primary):not(.btn-ghost):not(.proj-link):not(.hero-scroll-cue) {
+  color: var(--act-accent) !important;
+  transition: color 0.3s ease, opacity 0.25s ease;
+}
+
+/* Full-viewport cinema staging for EVERY section on the homepage */
+html:has(body.home-cinema-3d) {
+  scroll-snap-type: y proximity;
+}
+
+body.home-cinema-3d main > section {
+  min-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 110px;
+  padding-bottom: 90px;
+  scroll-snap-align: center;
+  scroll-margin-top: 20px;
+}
+
+body.home-cinema-3d main > section#home {
+  min-height: 100vh;
+}
+
+body.home-cinema-3d main > section#home-resume-section {
+  min-height: 60vh;
+  align-items: center;
+}
+
+body.home-cinema-3d main > section .section-title {
+  margin-bottom: 36px;
+}
+
+@media (max-width: 768px) {
+  html:has(body.home-cinema-3d) {
+    scroll-snap-type: none;
+  }
+  body.home-cinema-3d main > section {
+    min-height: 78vh;
+    padding-top: 90px;
+    padding-bottom: 60px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   BACKEND DATA-LOAD 3D ENTRANCE ANIMATION + SYNC STATUS PILL
+   -------------------------------------------------------------------------- */
+@keyframes dataLoad3D {
+  0% {
+    opacity: 0;
+    transform: perspective(1000px) translate3d(0, 38px, -110px) rotateX(18deg) scale(0.92);
+    border-color: rgba(var(--act-rgb), 0.75);
+    box-shadow: 0 0 36px rgba(var(--act-rgb), 0.35);
+  }
+  55% {
+    opacity: 1;
+    transform: perspective(1000px) translate3d(0, -6px, 14px) rotateX(-2deg) scale(1.015);
+    border-color: rgba(var(--act-rgb), 0.55);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1000px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+  }
+}
+
+body.fx3d-active .data-load-3d {
+  animation: dataLoad3D 0.78s cubic-bezier(0.22, 1, 0.36, 1) var(--data-delay, 0ms) both;
+}
+
+#sync-hud-3d {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  z-index: 950;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgba(11, 12, 18, 0.84);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(var(--act-rgb), 0.35);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6), 0 0 24px rgba(var(--act-rgb), 0.14);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 1.6px;
+  color: var(--cinema-text);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(0, 14px, 0) scale(0.95);
+  transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease;
+}
+
+#sync-hud-3d.is-syncing,
+#sync-hud-3d.is-done {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+#sync-hud-3d.is-hide {
+  opacity: 0;
+  transform: translate3d(0, 12px, 0) scale(0.95);
+}
+
+#sync-hud-3d .sync-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--act-accent);
+  box-shadow: 0 0 12px var(--act-accent);
+}
+
+#sync-hud-3d.is-syncing .sync-dot {
+  animation: syncPulse 0.9s ease-in-out infinite;
+}
+
+#sync-hud-3d.is-done {
+  border-color: rgba(52, 211, 153, 0.5);
+}
+
+#sync-hud-3d.is-done .sync-dot {
+  background: #34d399;
+  box-shadow: 0 0 12px #34d399;
+}
+
+@keyframes syncPulse {
+  0%, 100% { transform: scale(0.85); opacity: 0.6; }
+  50% { transform: scale(1.35); opacity: 1; }
+}
+
+@media (max-width: 768px) {
+  #sync-hud-3d {
+    left: 16px;
+    bottom: 16px;
+    font-size: 0.64rem;
+    padding: 8px 14px;
+  }
+}
+
+/* Disable second page preloader */
+#global-preloader {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
 }

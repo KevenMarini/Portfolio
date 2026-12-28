@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Contact | Keven Marini</title>
-  <link rel="stylesheet" href="style.css?v=5.0">
+  <link rel="stylesheet" href="style.css?v=11.0">
   <style>
     body {
         padding-top: 100px;
@@ -120,7 +120,6 @@
 
 </head>
 <body class="portfolio-mode">
-    <div id="global-preloader"><div class="preloader-spinner"></div></div>
 
   <div class="prism-bg">
     <div class="prism-blob blob-1"></div>
@@ -142,11 +141,20 @@
             <div class="nav-links">
             </div>
         </div>
+        <div class="scroll-progress" id="scroll-progress"></div>
     </nav>
 
     <main class="contact-container">
-        <span class="section-label">Communication</span>
-        <h2 class="section-title">Get in <span>Touch.</span></h2>
+        <div class="flap-header">
+            <span class="marker-eyebrow">Let's</span>
+            <div class="flap-word" role="heading" aria-level="2" aria-label="Talk">
+                <span class="flap-tile">T</span>
+                <span class="flap-tile">A</span>
+                <span class="flap-tile">L</span>
+                <span class="flap-tile">K</span>
+            </div>
+            <p style="font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 2.2px; color: var(--cinema-muted); margin-top: 18px; text-transform: uppercase;">Communication &bull; Open for Collaborations</p>
+        </div>
 
         <div class="contact-grid">
             <div class="card info-side reveal active">
@@ -265,5 +273,6 @@
     </div>
 
   <script src="script.js"></script>
+    <script defer src="fx-3d.js?v=5.0"></script>
 </body>
 </html>

@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Keven Marini | Portfolio</title>
-    <link rel="stylesheet" href="style.css?v=5.0">
+    <link rel="stylesheet" href="style.css?v=11.0">
 
     <!-- BRAND NEW PREMIUM SIDEBAR STYLES -->
     <style>
@@ -200,26 +200,24 @@
         </div>
     </div>
 
-    <!-- Intro Content -->
-    <div id="main-content" class="main-content" style="display: none;">
-        <div class="reveal active">
-            <h2 class="section-label">System Initialized</h2>
-            <div class="skill-display-container">
-                <h3 id="skill-display" class="skill-display"></h3>
-            </div>
-            <button id="enter-btn" class="enter-btn">Explore Portfolio</button>
-        </div>
-    </div>
+    <!-- Direct transition after loading screen (intermediate skill screen removed) -->
+    <script>
+      setTimeout(function () {
+        var loadingScreen = document.getElementById('loading-screen');
+        var overlay = document.getElementById('page-transition');
+        if (loadingScreen) loadingScreen.style.opacity = '0';
+        if (overlay) overlay.classList.add('active');
+        setTimeout(function () {
+          var nextUrl = localStorage.getItem('visitorAuth') ? '/home' : '/auth?redirect=/home';
+          window.location.href = nextUrl;
+        }, 650);
+      }, 2800);
+    </script>
 
     <!-- Portfolio Content Moved to home.html -->
 
-
-
-    
-    
-    </div>
-
     <script src="script.js"></script>
+    <script defer src="fx-3d.js?v=5.0"></script>
 </body>
 
 </html>
