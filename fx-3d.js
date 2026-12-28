@@ -955,7 +955,7 @@
        antenna -> 3D Parabolic RF Radar Dish & Radiating Signal Arcs
        fpga    -> 3D FPGA Logic Interconnect Array / Double Shift Lattice
      ------------------------------------------------------------------------ */
-  const MORPH_COUNT = isMobile ? 160 : 320;
+  const MORPH_COUNT = isMobile ? 220 : 420;
   const MORPH_SEEDS = [];
   for (let i = 0; i < MORPH_COUNT; i++) {
     MORPH_SEEDS.push({
@@ -1170,6 +1170,157 @@
       return rotate3D(pt, 0.28 + Math.sin(t * 0.24) * 0.14, -0.45 + Math.sin(t * 0.18) * 0.3, 0);
     }
 
+    if (mode === 'die') {
+      // 3D Magnified Silicon Core Die with arching gold Bond Wires to outer pads
+      let pt;
+      if (u < 0.34) {
+        pt = squareEdge(u / 0.34, 0.42, 0.14);
+      } else if (u < 0.56) {
+        // Outer leadframe pad ring
+        pt = squareEdge((u - 0.34) / 0.22, 1.08, -0.06);
+      } else if (u < 0.92) {
+        // 16 arching bond wires connecting inner die pads to outer leadframe!
+        const wu = (u - 0.56) / 0.36;
+        const wire = Math.floor(wu * 16) % 16;
+        const f = (wu * 16) % 1;
+        const side = Math.floor(wire / 4);
+        const slot = ((wire % 4) - 1.5) * 0.19;
+        const dist = 0.42 + f * 0.66;
+        const archZ = 0.14 + Math.sin(f * Math.PI) * 0.26 - f * 0.2;
+        if (side === 0) pt = [slot, -dist, archZ];
+        else if (side === 1) pt = [dist, slot, archZ];
+        else if (side === 2) pt = [slot, dist, archZ];
+        else pt = [-dist, slot, archZ];
+      } else {
+        const g = i % 9;
+        pt = [((g % 3) - 1) * 0.16, (Math.floor(g / 3) - 1) * 0.16, 0.16];
+      }
+      return rotate3D(pt, 0.52 + Math.sin(t * 0.22) * 0.12, t * 0.26, -0.08);
+    }
+
+    if (mode === 'transistor') {
+      // 3D MOSFET Cross-Section: Substrate, Source/Drain wells, Oxide + Gate electrode + Channel
+      let pt;
+      if (u < 0.32) {
+        // P-type substrate slab
+        const f = u / 0.32;
+        const sx = (f * 6 % 1) * 2.1 - 1.05;
+        const sy = 0.36 + Math.floor(f * 6) * 0.09;
+        const sz = (s.r1 - 0.5) * 0.5;
+        pt = [sx, sy, sz];
+      } else if (u < 0.54) {
+        // Source (left) & Drain (right) n+ doped wells
+        const isDrain = u >= 0.43;
+        const f = (isDrain ? u - 0.43 : u - 0.32) / 0.11;
+        const bx = isDrain ? 0.68 : -0.68;
+        pt = [bx + (s.r1 - 0.5) * 0.42, 0.2 + f * 0.26, (s.r2 - 0.5) * 0.44];
+      } else if (u < 0.72) {
+        // Conducting electron inversion channel pulsing under the gate
+        const f = (u - 0.54) / 0.18;
+        const cx = f * 1.1 - 0.55;
+        const cy = 0.14 + Math.sin(f * Math.PI * 4 - t * 2.4) * 0.04;
+        pt = [cx, cy, (s.r1 - 0.5) * 0.34];
+      } else {
+        // Gate metal stack rising above oxide layer + S/G/D contact terminals
+        const f = (u - 0.72) / 0.28;
+        if (f < 0.5) {
+          pt = [(s.r1 - 0.5) * 0.85, -0.02 - (f / 0.5) * 0.32, (s.r2 - 0.5) * 0.46];
+        } else {
+          const lead = i % 3;
+          const lx = lead === 0 ? -0.68 : lead === 1 ? 0 : 0.68;
+          pt = [lx, -0.25 - ((f - 0.5) / 0.5) * 0.55, 0];
+        }
+      }
+      return rotate3D(pt, 0.24 + Math.sin(t * 0.2) * 0.12, Math.sin(t * 0.28) * 0.42, 0);
+    }
+
+    if (mode === 'bga') {
+      // 3D Ball-Grid Array (BGA) IC Substrate + Hanging Solder Balls Underneath
+      let pt;
+      if (u < 0.36) {
+        const side = Math.floor((u / 0.36) * 4) % 4;
+        const f = ((u / 0.36) * 4) % 1;
+        const h = 1.05;
+        if (side === 0) pt = [f * 2 * h - h, -h, 0.22];
+        else if (side === 1) pt = [h, f * 2 * h - h, 0.22];
+        else if (side === 2) pt = [h - f * 2 * h, h, 0.22];
+        else pt = [-h, h - f * 2 * h, 0.22];
+      } else {
+        // 7x7 matrix of shimmering BGA solder balls below the package
+        const n = 7;
+        const idx = i % (n * n);
+        const col = idx % n;
+        const row = Math.floor(idx / n);
+        const bx = (col / (n - 1) - 0.5) * 1.72;
+        const by = (row / (n - 1) - 0.5) * 1.72;
+        const wave = Math.sin(Math.hypot(bx, by) * 3.5 - t * 1.6) * 0.08;
+        pt = [bx, by, -0.18 + wave];
+      }
+      return rotate3D(pt, 0.68 + Math.sin(t * 0.24) * 0.12, t * 0.22, 0.1);
+    }
+
+    if (mode === 'mux') {
+      // 3D 4:1 Multiplexer Trapezoid + 4 Inputs + Select Lines + Output
+      let pt;
+      if (u < 0.48) {
+        // Trapezoid frame
+        const f = u / 0.48;
+        if (f < 0.28) pt = [-0.52, (f / 0.28) * 1.5 - 0.75, 0];
+        else if (f < 0.5) pt = [-0.52 + ((f - 0.28) / 0.22) * 0.96, 0.75 - ((f - 0.28) / 0.22) * 0.34, 0];
+        else if (f < 0.78) pt = [0.44, 0.41 - ((f - 0.5) / 0.28) * 0.82, 0];
+        else pt = [0.44 - ((f - 0.78) / 0.22) * 0.96, -0.41 - ((f - 0.78) / 0.22) * 0.34, 0];
+      } else if (u < 0.76) {
+        // 4 Data input lines (I0..I3)
+        const inp = i % 4;
+        const f = ((u - 0.48) / 0.28);
+        const y = -0.52 + inp * 0.35;
+        pt = [-1.22 + f * 0.7, y, Math.sin(f * Math.PI + t) * 0.04];
+      } else if (u < 0.88) {
+        // 2 Select lines (S0, S1) entering bottom
+        const sel = i % 2;
+        const f = (u - 0.76) / 0.12;
+        pt = [sel === 0 ? -0.22 : 0.18, 0.58 + f * 0.58, 0];
+      } else {
+        // Output line Y (right)
+        const f = (u - 0.88) / 0.12;
+        pt = [0.44 + f * 0.78, 0, 0];
+      }
+      return rotate3D(pt, 0.18 + Math.sin(t * 0.25) * 0.12, Math.sin(t * 0.28) * 0.36, 0);
+    }
+
+    if (mode === 'inductor') {
+      // 3D Toroidal Copper Inductor Coil (wrapped torus winding!)
+      const windings = 14;
+      const majorR = 0.88;
+      const minorR = 0.28;
+      const theta = u * Math.PI * 2;
+      const phi = theta * windings + t * 0.9;
+      const r = majorR + Math.cos(phi) * minorR;
+      const pt = [Math.cos(theta) * r, Math.sin(theta) * r, Math.sin(phi) * minorR];
+      return rotate3D(pt, 0.62 + Math.sin(t * 0.22) * 0.16, t * 0.28, 0.15);
+    }
+
+    if (mode === 'satellite') {
+      // 3D Communications Satellite: Core bus + dual solar panel wings + dish
+      let pt;
+      if (u < 0.28) {
+        pt = squareEdge(u / 0.28, 0.3, (s.r1 - 0.5) * 0.42);
+      } else if (u < 0.82) {
+        // Dual sweeping solar array wings
+        const isRight = u >= 0.55;
+        const f = (isRight ? u - 0.55 : u - 0.28) / 0.27;
+        const wx = (isRight ? 1 : -1) * (0.42 + f * 0.96);
+        const wy = ((i % 5) / 4 - 0.5) * 0.66;
+        pt = [wx, wy, 0.04 * Math.sin(f * Math.PI * 2)];
+      } else {
+        // Dish + downward telemetry beam
+        const f = (u - 0.82) / 0.18;
+        const ang = f * Math.PI * 2;
+        pt = [Math.cos(ang) * (0.12 + f * 0.32), 0.36 + f * 0.62, Math.sin(ang) * (0.12 + f * 0.32)];
+      }
+      return rotate3D(pt, 0.34 + Math.sin(t * 0.25) * 0.12, t * 0.24 - 0.2, -0.22);
+    }
+
     // 'fpga': 3D Multi-Layer FPGA Logic Block Matrix / Shift-Register Cube Lattice
     const layers = 4;
     const cols = 4;
@@ -1188,51 +1339,69 @@
     );
   }
 
-  // Subpage curated 3-object ECE hardware journeys so EVERY subpage morphs smoothly as you scroll!
+  // TWO paired ECE designs per homepage section -> continuous intra-section & inter-section morphing!
+  const HOME_SECTION_PAIRS = {
+    hero:           ['chip', 'die'],
+    about:          ['wafer', 'transistor'],
+    projects:       ['pcb', 'bga'],
+    skills:         ['gate', 'mux'],
+    education:      ['scope', 'inductor'],
+    achievements:   ['antenna', 'satellite'],
+    certifications: ['fpga', 'chip'],
+    contact:        ['chip', 'antenna'],
+  };
+
+  // Rich 4-object ECE hardware journeys for EVERY subpage!
   const SUBPAGE_JOURNEY = {
-    about:          ['wafer', 'chip', 'pcb'],
-    projects:       ['pcb', 'chip', 'scope'],
-    skills:         ['gate', 'wafer', 'pcb'],
-    education:      ['scope', 'gate', 'wafer'],
-    achievements:   ['antenna', 'scope', 'chip'],
-    certifications: ['fpga', 'wafer', 'chip'],
-    contact:        ['chip', 'antenna', 'chip'],
-    hero:           ['chip', 'wafer', 'pcb'],
+    about:          ['wafer', 'transistor', 'chip', 'pcb'],
+    projects:       ['pcb', 'bga', 'chip', 'scope'],
+    skills:         ['gate', 'mux', 'wafer', 'pcb'],
+    education:      ['scope', 'inductor', 'gate', 'wafer'],
+    achievements:   ['antenna', 'satellite', 'scope', 'chip'],
+    certifications: ['fpga', 'die', 'wafer', 'chip'],
+    contact:        ['chip', 'die', 'antenna', 'chip'],
+    hero:           ['chip', 'die', 'wafer', 'pcb'],
   };
 
   function getMorphState(scrollFrac) {
-    // On /home with multiple sections: morph continuously between exact adjacent sections
+    // On /home: smoothly morph across TWO paired ECE objects inside EACH section AND seamlessly into the next section!
     if (document.body.classList.contains('home-cinema-3d')) {
       const secs = [...document.querySelectorAll('main > section[id]')].filter(
         (s) => s.id !== 'home-resume-section'
       );
-      if (secs.length >= 2) {
+      if (secs.length >= 1) {
+        // Build ordered waypoints: [sec0_a, sec0_b, sec1_a, sec1_b, ...]
+        const waypoints = [];
+        secs.forEach((sec) => {
+          const actKey = resolveActForSection(sec);
+          const act = ACTS[actKey] || ACTS.hero;
+          const pair = HOME_SECTION_PAIRS[actKey] || [act.mode, act.mode];
+          waypoints.push({ y: sec.offsetTop + sec.offsetHeight * 0.25, mode: pair[0], act });
+          waypoints.push({ y: sec.offsetTop + sec.offsetHeight * 0.72, mode: pair[1], act });
+        });
         const viewMid = state.smoothScroll + state.height * 0.5;
-        let idxA = 0;
-        for (let i = 0; i < secs.length; i++) {
-          const mid = secs[i].offsetTop + secs[i].offsetHeight * 0.5;
-          if (viewMid >= mid) idxA = i;
+        let wA = 0;
+        for (let i = 0; i < waypoints.length; i++) {
+          if (viewMid >= waypoints[i].y) wA = i;
         }
-        const idxB = Math.min(secs.length - 1, idxA + 1);
-        const midA = secs[idxA].offsetTop + secs[idxA].offsetHeight * 0.5;
-        const midB = secs[idxB].offsetTop + secs[idxB].offsetHeight * 0.5;
-        const rawU = idxB > idxA ? clamp((viewMid - midA) / Math.max(1, midB - midA), 0, 1) : 0;
+        const wB = Math.min(waypoints.length - 1, wA + 1);
+        const rawU = wB > wA ? clamp((viewMid - waypoints[wA].y) / Math.max(1, waypoints[wB].y - waypoints[wA].y), 0, 1) : 0;
         const u = smootherstep(rawU);
-        const actA = ACTS[resolveActForSection(secs[idxA])] || ACTS.hero;
-        const actB = ACTS[resolveActForSection(secs[idxB])] || actA;
+        const actA = waypoints[wA].act;
+        const actB = waypoints[wB].act;
         return {
-          modeA: actA.mode,
-          modeB: actB.mode,
+          modeA: waypoints[wA].mode,
+          modeB: waypoints[wB].mode,
           u,
           rgb1: [lerp(actA.rgb[0], actB.rgb[0], u), lerp(actA.rgb[1], actB.rgb[1], u), lerp(actA.rgb[2], actB.rgb[2], u)],
           rgb2: [lerp(actA.rgb2[0], actB.rgb2[0], u), lerp(actA.rgb2[1], actB.rgb2[1], u), lerp(actA.rgb2[2], actB.rgb2[2], u)],
-          centered: (idxA === 0 && u < 0.35),
+          centered: (wA === 0 && u < 0.35),
         };
       }
     }
 
-    // On subpages & intro: morph smoothly across curated 3-shape journey using scrollFrac!
-    const journey = SUBPAGE_JOURNEY[defaultPageAct] || ['halo', 'ring', 'cube'];
+    // On subpages & intro: morph smoothly across curated 4-object ECE journey using scrollFrac!
+    const journey = SUBPAGE_JOURNEY[defaultPageAct] || ['chip', 'wafer', 'pcb', 'gate'];
     const segPos = clamp(scrollFrac, 0, 1) * (journey.length - 1);
     const iA = Math.min(journey.length - 2, Math.floor(segPos));
     const u = smootherstep(segPos - iA);
@@ -1249,43 +1418,43 @@
 
   function renderMorphCloud(morph, fov, ox, oy) {
     const { modeA, modeB, u, centered } = morph;
-    const baseR = Math.min(state.width, state.height) * (centered ? 0.3 : 0.255);
-    const swirl = Math.sin(u * Math.PI); // 0 at exact shapes, 1 peak mid-morph
-    const tx = centered || isMobile ? 0 : lerp(state.width * 0.21, state.width * 0.14, swirl);
-    const ty = centered ? 4 : -10 + Math.sin(state.time * 0.25) * 14;
-    const tz = 210 - state.warpBoost * 220 + swirl * 90;
+    // Significantly BIGGER & bolder centerpiece so every ECE/VLSI silhouette reads clearly!
+    const baseR = Math.min(state.width, state.height) * (isMobile ? 0.41 : centered ? 0.42 : 0.37);
+    const swirl = Math.sin(u * Math.PI);
+    const tx = centered || isMobile ? 0 : lerp(state.width * 0.17, state.width * 0.12, swirl);
+    const ty = centered ? 6 : -6 + Math.sin(state.time * 0.25) * 14;
+    const tz = 175 - state.warpBoost * 220 + swirl * 80;
 
-    // Subtle soft aura backing
+    // Soft glowing aura behind the enlarged 3D hardware object
     const cProj = project(tx, ty, tz, fov, ox, oy);
     if (cProj) {
-      const gr = baseR * cProj.s * 1.65;
+      const gr = baseR * cProj.s * 1.55;
       const g = ctx.createRadialGradient(cProj.x, cProj.y, 0, cProj.x, cProj.y, gr);
-      g.addColorStop(0, rgba(state.curRgb, 0.14));
-      g.addColorStop(0.5, rgba(state.curRgb2, 0.04));
+      g.addColorStop(0, rgba(state.curRgb, 0.18));
+      g.addColorStop(0.45, rgba(state.curRgb2, 0.06));
       g.addColorStop(1, 'rgba(7,7,9,0)');
       ctx.fillStyle = g;
       ctx.beginPath(); ctx.arc(cProj.x, cProj.y, gr, 0, Math.PI * 2); ctx.fill();
     }
 
     const pts = [];
-    const mouseRx = state.smy * 0.26;
-    const mouseRy = state.smx * 0.34;
+    const mouseRx = state.smy * 0.28;
+    const mouseRy = state.smx * 0.36;
 
     for (let i = 0; i < MORPH_COUNT; i++) {
       const s = MORPH_SEEDS[i];
       const pA = sampleShape(modeA, s, state.time);
       const pB = sampleShape(modeB, s, state.time);
 
-      // Continuous interpolation with smooth curl vortex mid-morph!
       let x = lerp(pA[0], pB[0], u);
       let y = lerp(pA[1], pB[1], u);
       let z = lerp(pA[2], pB[2], u);
 
       if (swirl > 0.005) {
-        const ang = s.phase + swirl * 1.45;
-        const spread = swirl * 0.28 * (0.4 + s.r1);
+        const ang = s.phase + swirl * 1.35;
+        const spread = swirl * 0.26 * (0.4 + s.r1);
         x += Math.cos(ang) * spread;
-        y += Math.sin(ang * 1.3) * spread * 0.7;
+        y += Math.sin(ang * 1.3) * spread * 0.65;
         z += Math.sin(ang) * spread;
       }
 
@@ -1293,11 +1462,11 @@
       const pr = project(tx + rot[0], ty + rot[1], tz + rot[2], fov, ox, oy);
       if (!pr) continue;
 
-      const depthA = clamp(1 - (pr.z - (tz - baseR * 1.2)) / (baseR * 2.5), 0.18, 1);
+      const depthA = clamp(1 - (pr.z - (tz - baseR * 1.25)) / (baseR * 2.6), 0.22, 1);
       const col = i % 3 === 0 ? state.curRgb2 : state.curRgb;
-      const rad = Math.max(0.8, s.size * pr.s * 1.15);
+      const rad = Math.max(1.0, s.size * pr.s * 1.42);
 
-      ctx.fillStyle = rgba(col, depthA * (0.78 - swirl * 0.12));
+      ctx.fillStyle = rgba(col, depthA * (0.9 - swirl * 0.12));
       ctx.beginPath();
       ctx.arc(pr.x, pr.y, rad, 0, Math.PI * 2);
       ctx.fill();
@@ -1305,10 +1474,10 @@
       pts.push({ x: pr.x, y: pr.y, a: depthA, i });
     }
 
-    // Dynamic connecting wireframe strands between neighboring particles (crisper when settled, softer mid-morph)
-    const maxDist = (isMobile ? 42 : 56) * (1 - swirl * 0.25);
-    const edgeBaseAlpha = (0.34 - swirl * 0.18);
-    ctx.lineWidth = 0.85;
+    // Crisper connecting wireframe strands for larger ECE hardware silhouettes
+    const maxDist = (isMobile ? 54 : 74) * (1 - swirl * 0.22);
+    const edgeBaseAlpha = (0.44 - swirl * 0.18);
+    ctx.lineWidth = 1.05;
     for (let i = 0; i < pts.length; i++) {
       const a = pts[i];
       // Connect immediate sequence neighbor for clean structure (cube, wave, helix, ring)
