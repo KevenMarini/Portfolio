@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Keven Marini | Portfolio</title>
-    <link rel="stylesheet" href="style.css?v=11.0">
+    <link rel="stylesheet" href="style.css?v=14.0">
 
     <!-- BRAND NEW PREMIUM SIDEBAR STYLES -->
     <style>
@@ -192,32 +192,23 @@
 
     <div class="page-transition" id="page-transition"></div>
 
-    <!-- Loading Screen -->
-    <div id="loading-screen" class="loading-screen">
-        <h1 class="name">KEVEN MARINI</h1>
-        <div class="loading-bar-container">
-            <div class="loading-bar"></div>
-        </div>
-    </div>
+    <!-- 4D VLSI Silicon Die Entry Loader -->
+    <canvas id="vlsi-4d-canvas" aria-hidden="true"></canvas>
 
-    <!-- Direct transition after loading screen (intermediate skill screen removed) -->
-    <script>
-      setTimeout(function () {
-        var loadingScreen = document.getElementById('loading-screen');
-        var overlay = document.getElementById('page-transition');
-        if (loadingScreen) loadingScreen.style.opacity = '0';
-        if (overlay) overlay.classList.add('active');
-        setTimeout(function () {
-          var nextUrl = localStorage.getItem('visitorAuth') ? '/home' : '/auth?redirect=/home';
-          window.location.href = nextUrl;
-        }, 650);
-      }, 2800);
-    </script>
+    <div id="loading-screen" class="loading-screen vlsi-loader-ui">
+        <span class="vlsi-tag">VLSI &bull; EMBEDDED &bull; AI</span>
+        <h1 class="name">KEVEN MARINI</h1>
+        <div class="vlsi-telemetry">
+            <span id="vlsi-status">DIE_INIT // 7nm FinFET WAFER READY</span>
+            <span id="vlsi-pct">000%</span>
+        </div>
+        <div class="vlsi-segments" id="vlsi-segments" aria-hidden="true"></div>
+        <button type="button" id="vlsi-skip" class="vlsi-skip">SKIP INTRO ↗</button>
+    </div>
 
     <!-- Portfolio Content Moved to home.html -->
 
-    <script src="script.js"></script>
-    <script defer src="fx-3d.js?v=5.0"></script>
+    <script defer src="vlsi-loader.js?v=1.0"></script>
 </body>
 
 </html>

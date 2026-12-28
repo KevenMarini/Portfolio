@@ -303,11 +303,11 @@
   function renderLightBeams(t) {
     const w = state.width, h = state.height;
     ctx.save();
-    // Diagonal volumetric rays (top-left sweeping down-right)
+    // Slowed-down diagonal volumetric rays
     const beamDefs = [
-      { x: w * 0.12, width: w * 0.24, a: 0.085, drift: Math.sin(t * 0.18) * 35 },
-      { x: w * 0.42, width: w * 0.18, a: 0.06, drift: Math.cos(t * 0.14) * 28 },
-      { x: w * 0.72, width: w * 0.22, a: 0.055, drift: Math.sin(t * 0.12 + 1) * 30 },
+      { x: w * 0.12, width: w * 0.24, a: 0.085, drift: Math.sin(t * 0.09) * 35 },
+      { x: w * 0.42, width: w * 0.18, a: 0.06, drift: Math.cos(t * 0.07) * 28 },
+      { x: w * 0.72, width: w * 0.22, a: 0.055, drift: Math.sin(t * 0.06 + 1) * 30 },
     ];
     for (const b of beamDefs) {
       const gx = b.x + b.drift + state.smx * 30;
@@ -384,8 +384,8 @@
     const tx = centered || isMobile ? 0 : state.width * 0.2;
     const ty = centered ? 10 : -15;
     const tz = 180 - state.warpBoost * 220;
-    const rx = 1.08 + state.smy * 0.22 + Math.sin(state.time * 0.2) * 0.08;
-    const ry = state.smx * 0.32 + state.time * 0.09;
+    const rx = 1.08 + state.smy * 0.18 + Math.sin(state.time * 0.1) * 0.06;
+    const ry = state.smx * 0.24 + state.time * 0.04;
     const rz = -0.16;
 
     // Fine glowing inner circle track
@@ -395,7 +395,7 @@
     // Sparkling particle halo ring
     for (let i = 0; i < haloPts.length; i++) {
       const hp = haloPts[i];
-      const ang = hp.a + state.time * 0.16 + state.smoothScroll * 0.0012;
+      const ang = hp.a + state.time * 0.075 + state.smoothScroll * 0.0009;
       const rad = rBase * hp.r * (1 + state.warpBoost * 1.2);
       const local = [
         Math.cos(ang) * rad,
@@ -420,9 +420,9 @@
     const tx = isMobile ? 0 : state.width * 0.22;
     const ty = -10;
     const tz = 240;
-    const explode = 0.18 + 0.22 * (0.5 + 0.5 * Math.sin(state.time * 0.55 + scrollFrac * 5));
-    const rx = state.time * 0.26 + state.smy * 0.5 + scrollFrac * 3.5;
-    const ry = state.time * 0.34 + state.smx * 0.7 + scrollFrac * 4.2;
+    const explode = 0.18 + 0.2 * (0.5 + 0.5 * Math.sin(state.time * 0.26 + scrollFrac * 4.5));
+    const rx = state.time * 0.11 + state.smy * 0.38 + scrollFrac * 3.0;
+    const ry = state.time * 0.15 + state.smx * 0.5 + scrollFrac * 3.6;
 
     for (const s of cubeShards) {
       const drift = Math.sin(state.time * 0.8 + s.phase) * 0.08 + explode;
@@ -480,8 +480,8 @@
     }
     ctx.restore();
 
-    drawProjectedPath(circlePts, r, tx, ty, tz, 1.25 + state.smy * 0.25, state.time * 0.35 + state.smx * 0.4, -0.35, fov, ox, oy, rgba(state.curRgb, 0.42), 1.5);
-    drawProjectedPath(circlePts, r * 0.78, tx, ty, tz, 0.7 + state.smy * 0.2, -state.time * 0.42, 0.45, fov, ox, oy, rgba(state.curRgb2, 0.25), 1.1);
+    drawProjectedPath(circlePts, r, tx, ty, tz, 1.25 + state.smy * 0.2, state.time * 0.16 + state.smx * 0.3, -0.35, fov, ox, oy, rgba(state.curRgb, 0.42), 1.5);
+    drawProjectedPath(circlePts, r * 0.78, tx, ty, tz, 0.7 + state.smy * 0.16, -state.time * 0.2, 0.45, fov, ox, oy, rgba(state.curRgb2, 0.25), 1.1);
   }
 
   // ACT MODE 4: 3D Gyroscope Lattice (Skills / Toolkit)
@@ -489,7 +489,7 @@
     const r = Math.min(state.width, state.height) * 0.25;
     const tx = isMobile ? 0 : state.width * 0.2;
     const tz = 240;
-    const t = state.time;
+    const t = state.time * 0.45;
     drawProjectedPath(circlePts, r, tx, 0, tz, t * 0.35 + state.smy * 0.3, t * 0.22 + state.smx * 0.4, 0, fov, ox, oy, rgba(state.curRgb, 0.42), 1.5);
     drawProjectedPath(circlePts, r * 0.84, tx, 0, tz, -t * 0.28 + 1.0, t * 0.48, 0.6, fov, ox, oy, rgba(state.curRgb2, 0.34), 1.3);
     drawProjectedPath(circlePts, r * 0.66, tx, 0, tz, t * 0.55 + 0.5, -t * 0.35, -0.8, fov, ox, oy, rgba(state.curRgb, 0.28), 1.1);
@@ -728,10 +728,11 @@
   }
 
   function updateScrollChoreography() {
-    const sy = state.scrollY;
+    // Use heavily smoothed scroll position so every section feels weighty & deliberate
+    const sy = state.smoothScroll;
     const vh = state.height;
 
-    if (navEl) navEl.classList.toggle('nav-scrolled', sy > 36);
+    if (navEl) navEl.classList.toggle('nav-scrolled', state.scrollY > 36);
 
     const pct = clamp((sy / Math.max(1, state.maxScroll)) * 100, 0, 100);
     if (railFill && railPct && railEl && railEl._bead) {
@@ -750,9 +751,9 @@
 
     if (prefersReduced) return;
 
-    // Dramatic Hero 3D "dive-through / fly-away" scroll exit
+    // Dramatic Hero 3D "dive-through / fly-away" scroll exit (weighted inertia)
     if (heroTextEl && heroAvatarEl) {
-      const hp = clamp(sy / (vh * 0.88), 0, 1);
+      const hp = clamp(sy / (vh * 1.05), 0, 1);
       const he = hp * hp * (3 - 2 * hp);
       heroTextEl.style.transformOrigin = 'center center';
       heroTextEl.style.transform = `perspective(1200px) translate3d(0, ${(he * -75).toFixed(1)}px, ${(-he * 260).toFixed(1)}px) rotateX(${(he * 16).toFixed(2)}deg) scale(${(1 - he * 0.16).toFixed(4)})`;
@@ -765,29 +766,33 @@
       heroAvatarEl.style.opacity = clamp(1 - he * 1.05, 0, 1).toFixed(3);
     }
 
-    // Dramatic Cinema "Page Going In & Going Out" 3D scroll transitions for EVERY section
-    const secs = document.querySelectorAll('body.portfolio-mode main > section, body.portfolio-mode .achievement-section');
+    // Dramatic Cinema "Page Going In & Going Out" 3D scroll transitions on EVERY portfolio page
+    const secs = document.querySelectorAll(
+      'body.portfolio-mode main > section, body.portfolio-mode .achievement-section, body.portfolio-mode .contact-grid, body.portfolio-mode .projects-list-wrapper'
+    );
+    const scrollLag = state.scrollY - state.smoothScroll;
     for (const el of secs) {
       if (el.classList.contains('hero')) continue;
+      // Avoid double-animating a wrapper nested inside an already-animated section
+      if (el.parentElement && el.parentElement.closest('main > section') && !el.classList.contains('achievement-section')) {
+        continue;
+      }
       const rect = el.getBoundingClientRect();
-      if (rect.top > vh * 1.55 || rect.bottom < -vh * 0.75) continue;
+      if (rect.top > vh * 1.8 || rect.bottom < -vh * 1.0) continue;
 
-      // Normalized offset from viewport center (-1 bottom -> 0 center -> +1 top)
-      const secCenter = rect.top + rect.height * 0.5;
+      const secCenter = rect.top + scrollLag + rect.height * 0.5;
       const rel = (secCenter - vh * 0.5) / vh;
 
-      // Tight dead-zone near center so section locks dead-flat while reading
       const isHomeStage = document.body.classList.contains('home-cinema-3d');
       let enterT, leaveT;
       if (isHomeStage) {
-        enterT = clamp((rel - 0.14) / 0.72, 0, 1);
-        leaveT = clamp((-rel - 0.14) / 0.72, 0, 1);
+        enterT = clamp((rel - 0.14) / 1.05, 0, 1);
+        leaveT = clamp((-rel - 0.14) / 1.05, 0, 1);
       } else {
-        enterT = clamp((rect.top - vh * 0.34) / (vh * 0.7), 0, 1);
-        leaveT = clamp((vh * 0.3 - rect.bottom) / (vh * 0.62), 0, 1);
+        enterT = clamp(((rect.top + scrollLag) - vh * 0.34) / (vh * 0.88), 0, 1);
+        leaveT = clamp((vh * 0.32 - (rect.bottom + scrollLag)) / (vh * 0.82), 0, 1);
       }
 
-      // Smooth cubic ease for cinema feel
       const eIn = enterT * enterT * (3 - 2 * enterT);
       const eOut = leaveT * leaveT * (3 - 2 * leaveT);
 
@@ -796,8 +801,8 @@
         : eIn * 24 - eOut * 20;
       const tz = isMobile
         ? -eIn * 150 - eOut * 120
-        : -eIn * 300 - eOut * 260;
-      const ty = eIn * 85 - eOut * 75;
+        : -eIn * 320 - eOut * 280;
+      const ty = eIn * 90 - eOut * 80;
       const sc = isMobile
         ? 1 - eIn * 0.1 - eOut * 0.09
         : 1 - eIn * 0.18 - eOut * 0.16;
@@ -821,19 +826,19 @@
         title.style.translate = `0px ${tY.toFixed(1)}px`;
       }
 
-      // Staggered domino cascade on ALL inner cards (including Projects, Achievements, Certs!)
+      // Staggered domino cascade on ALL inner cards across every page
       const cards = el.querySelectorAll(
-        '.bento-grid > .card, .edu-grid > .card, .projects-grid > .proj-card, .contact-grid > .card, .about-flow-container > .flow-section'
+        '.bento-grid > .card, .edu-grid > .card, .projects-grid > .proj-card, .projects-list > .proj-card, .contact-grid > .card, .about-flow-container > .flow-section'
       );
       cards.forEach((card, idx) => {
-        const capped = Math.min(idx, 5);
-        const delay = capped * 0.1;
-        const cIn = clamp((eIn - delay * 0.35) / Math.max(0.35, 1 - delay * 0.35), 0, 1);
-        const cOut = clamp((eOut - delay * 0.25) / Math.max(0.4, 1 - delay * 0.25), 0, 1);
-        const cY = cIn * (52 + capped * 12) - cOut * (34 + capped * 8);
-        const cX = isMobile ? 0 : (idx % 2 === 0 ? -1 : 1) * cIn * 22;
-        const cSc = 1 - cIn * 0.08 - cOut * 0.06;
-        const cOp = clamp(1 - cIn * 0.72 - cOut * 0.68, 0.15, 1);
+        const capped = Math.min(idx, 6);
+        const delay = capped * 0.13;
+        const cIn = clamp((eIn - delay * 0.32) / Math.max(0.32, 1 - delay * 0.32), 0, 1);
+        const cOut = clamp((eOut - delay * 0.25) / Math.max(0.38, 1 - delay * 0.25), 0, 1);
+        const cY = cIn * (58 + capped * 14) - cOut * (38 + capped * 9);
+        const cX = isMobile ? 0 : (idx % 2 === 0 ? -1 : 1) * cIn * 24;
+        const cSc = 1 - cIn * 0.09 - cOut * 0.06;
+        const cOp = clamp(1 - cIn * 0.78 - cOut * 0.72, 0.12, 1);
         card.style.translate = `${cX.toFixed(1)}px ${cY.toFixed(1)}px`;
         card.style.scale = cSc.toFixed(4);
         card.style.opacity = cOp.toFixed(3);
@@ -873,8 +878,9 @@
 
     let rafId = null, tx = 0, ty = 0, cx = 0, cy = 0, active = false;
     const tick = () => {
-      cx = lerp(cx, tx, 0.14);
-      cy = lerp(cy, ty, 0.14);
+      // Heavier, slower glass-slab inertia when tilting cards with the mouse
+      cx = lerp(cx, tx, 0.04);
+      cy = lerp(cy, ty, 0.04);
       if (active) {
         card.style.transform = `perspective(1000px) rotateX(${cx.toFixed(2)}deg) rotateY(${cy.toFixed(2)}deg) translate3d(0, -5px, 12px)`;
         rafId = requestAnimationFrame(tick);
@@ -925,19 +931,20 @@
       state.scrollY = window.scrollY || 0;
       const rawVel = state.scrollY - lastScroll;
       lastScroll = state.scrollY;
-      state.scrollVel = lerp(state.scrollVel, rawVel, 0.22);
-      state.smoothScroll = lerp(state.smoothScroll, state.scrollY, 0.14);
-      state.warpBoost = lerp(state.warpBoost, 0, 0.045);
+      // Extra-slow weighted inertia across the entire site
+      state.scrollVel = lerp(state.scrollVel, rawVel, 0.048);
+      state.smoothScroll = lerp(state.smoothScroll, state.scrollY, 0.026);
+      state.warpBoost = lerp(state.warpBoost, 0, 0.02);
 
-      state.smx = lerp(state.smx, state.mx, 0.07);
-      state.smy = lerp(state.smy, state.my, 0.07);
+      state.smx = lerp(state.smx, state.mx, 0.022);
+      state.smy = lerp(state.smy, state.my, 0.022);
 
       // Update adaptive color act smoothly
       const detected = detectActiveAct();
       applyActColor(detected);
       for (let i = 0; i < 3; i++) {
-        state.curRgb[i] = lerp(state.curRgb[i], state.tgtRgb[i], 0.055);
-        state.curRgb2[i] = lerp(state.curRgb2[i], state.tgtRgb2[i], 0.055);
+        state.curRgb[i] = lerp(state.curRgb[i], state.tgtRgb[i], 0.018);
+        state.curRgb2[i] = lerp(state.curRgb2[i], state.tgtRgb2[i], 0.018);
       }
 
       const scrollFrac = clamp(state.smoothScroll / Math.max(1, state.maxScroll), 0, 1);
@@ -989,14 +996,14 @@
     candidates.forEach((el) => {
       if (animatedNodes.has(el)) return;
       animatedNodes.add(el);
-      const delay = Math.min(staggerIdx * 70, 560);
+      const delay = Math.min(staggerIdx * 160, 1400);
       staggerIdx++;
       el.style.setProperty('--data-delay', delay + 'ms');
       el.classList.add('data-load-3d');
       // Remove class after animation finishes so scroll/tilt styles stay pure
       setTimeout(() => {
         el.classList.remove('data-load-3d');
-      }, 950 + delay);
+      }, 2150 + delay);
     });
   }
 
@@ -1041,8 +1048,301 @@
     };
   }
 
+  // Weighted desktop mouse-wheel damping on EVERY portfolio page (tactile, lingering resistance)
+  if (!isTouch && !prefersReduced && !isIntro && document.body.classList.contains('portfolio-mode')) {
+    let targetY = window.scrollY || 0;
+    let currentY = targetY;
+    let wheelActive = false;
+
+    const wheelStep = () => {
+      const diff = targetY - currentY;
+      currentY += diff * 0.036; // Extra-smooth, lingering inertial glide
+      window.scrollTo({ top: currentY, behavior: 'instant' });
+      if (Math.abs(diff) > 0.5) {
+        requestAnimationFrame(wheelStep);
+      } else {
+        currentY = targetY;
+        wheelActive = false;
+      }
+    };
+
+    window.addEventListener(
+      'wheel',
+      (e) => {
+        // Respect pinch-zoom, sidebar, modals, and horizontal/scrollable inner containers
+        if (e.ctrlKey || e.metaKey) return;
+        const sidebar = document.getElementById('premium-sidebar');
+        if (sidebar && sidebar.classList.contains('active')) return;
+        if (e.target.closest('#project-details-modal, #achievement-details-modal, #image-lightbox')) return;
+        const horiz = e.target.closest('.projects-grid, .home-projects-grid');
+        if (horiz && Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+
+        e.preventDefault();
+        if (!wheelActive) {
+          currentY = window.scrollY || 0;
+          targetY = currentY;
+        }
+        // Stronger resistance (0.30) so pushing pages in and out takes deliberate effort
+        const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        targetY = clamp(targetY + e.deltaY * 0.30, 0, maxY);
+        if (!wheelActive) {
+          wheelActive = true;
+          requestAnimationFrame(wheelStep);
+        }
+      },
+      { passive: false }
+    );
+
+    // Keep target synced when clicking nav/anchor links or dragging scrollbar
+    window.addEventListener('scroll', () => {
+      if (!wheelActive) {
+        currentY = window.scrollY || 0;
+        targetY = currentY;
+      }
+    }, { passive: true });
+  }
+
   /* ------------------------------------------------------------------------
-     13. Event Listeners & Init
+     13. Live Navbar Greeting + Optional Welcome Popup (replaces /auth gate)
+     ------------------------------------------------------------------------ */
+  function getVisitorName() {
+    try {
+      const raw = localStorage.getItem('visitorAuth');
+      if (!raw) return 'Guest';
+      const parsed = JSON.parse(raw);
+      return parsed && parsed.name && parsed.name.trim() ? parsed.name.trim() : 'Guest';
+    } catch {
+      return 'Guest';
+    }
+  }
+
+  function syncNavbarGreeting(pulse) {
+    const name = getVisitorName();
+    document.querySelectorAll('.nav-right').forEach((navRight) => {
+      let greet = navRight.querySelector('.navbar-greeting');
+      if (!greet) {
+        greet = document.createElement('span');
+        greet.className = 'navbar-greeting';
+        greet.title = 'Click to personalize your name';
+        navRight.appendChild(greet);
+      }
+      greet.innerHTML = `Hi, ${escapeHtml(name)} <span style="font-size:1.1rem;">👋</span>`;
+      greet.style.cursor = 'pointer';
+      if (!greet.dataset.popupBound) {
+        greet.dataset.popupBound = '1';
+        greet.addEventListener('click', () => openWelcomePopup(true));
+      }
+      if (pulse) {
+        greet.classList.remove('greet-pulse');
+        void greet.offsetWidth;
+        greet.classList.add('greet-pulse');
+      }
+    });
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, (ch) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    }[ch]));
+  }
+
+  let welcomeModal = null;
+  function closeWelcomePopup(markDismissed) {
+    if (markDismissed) {
+      localStorage.setItem('visitorPopupDone', '1');
+    }
+    if (welcomeModal) {
+      welcomeModal.classList.remove('is-open');
+      setTimeout(() => {
+        if (welcomeModal) {
+          welcomeModal.remove();
+          welcomeModal = null;
+        }
+      }, 360);
+    }
+    document.removeEventListener('keydown', onPopupEsc);
+  }
+
+  function onPopupEsc(e) {
+    if (e.key === 'Escape') closeWelcomePopup(true);
+  }
+
+  function openWelcomePopup(forceOpen) {
+    if (welcomeModal || isIntro) return;
+    if (!forceOpen && localStorage.getItem('visitorPopupDone') === '1') return;
+
+    let saved = { name: '', email: '', role: '' };
+    try {
+      const raw = JSON.parse(localStorage.getItem('visitorAuth') || '{}');
+      saved = {
+        name: raw.name || '',
+        email: raw.email && raw.email !== 'Not provided' ? raw.email : '',
+        role: raw.role && raw.role !== 'Guest' ? raw.role : '',
+      };
+    } catch {}
+
+    welcomeModal = document.createElement('div');
+    welcomeModal.id = 'welcome-popup-3d';
+    welcomeModal.setAttribute('role', 'dialog');
+    welcomeModal.setAttribute('aria-modal', 'true');
+    welcomeModal.setAttribute('aria-labelledby', 'wp-title');
+    welcomeModal.innerHTML = `
+      <div class="wp-card">
+        <button type="button" class="wp-close" id="wp-close" aria-label="Close popup">&times;</button>
+        <span class="wp-eyebrow">Personalize your visit &bull; All optional</span>
+        <h3 id="wp-title" class="wp-title">Welcome<span>.</span></h3>
+        <p class="wp-sub">Drop your name if you'd like a personal greeting in the top bar — or close this anytime.</p>
+        <form id="wp-form" class="wp-form" novalidate>
+          <div class="wp-field">
+            <label for="wp-name">Your Name (Optional)</label>
+            <input type="text" id="wp-name" placeholder="e.g., Arjun Kumar" value="${escapeHtml(saved.name)}" autocomplete="name">
+          </div>
+          <div class="wp-field">
+            <label for="wp-email">Email ID (Optional)</label>
+            <input type="email" id="wp-email" placeholder="e.g., you@example.com" value="${escapeHtml(saved.email)}" autocomplete="email">
+          </div>
+          <div class="wp-field">
+            <label>You are a... (Optional)</label>
+            <div class="wp-roles">
+              ${['Student', 'Recruiter', 'Professor', 'Other'].map((r) => `
+                <button type="button" class="wp-role-pill ${saved.role === r ? 'is-selected' : ''}" data-role="${r}">${r}</button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="wp-actions">
+            <button type="button" id="wp-skip" class="wp-btn-skip">Skip</button>
+            <button type="submit" class="wp-btn-save">Continue ↗</button>
+          </div>
+        </form>
+      </div>
+    `;
+    document.body.appendChild(welcomeModal);
+    requestAnimationFrame(() => welcomeModal && welcomeModal.classList.add('is-open'));
+
+    let selectedRole = saved.role || '';
+    welcomeModal.querySelectorAll('.wp-role-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const role = btn.dataset.role;
+        selectedRole = selectedRole === role ? '' : role;
+        welcomeModal.querySelectorAll('.wp-role-pill').forEach((b) =>
+          b.classList.toggle('is-selected', b.dataset.role === selectedRole)
+        );
+      });
+    });
+
+    welcomeModal.addEventListener('click', (e) => {
+      if (e.target === welcomeModal) closeWelcomePopup(true);
+    });
+    welcomeModal.querySelector('#wp-close').addEventListener('click', () => closeWelcomePopup(true));
+    welcomeModal.querySelector('#wp-skip').addEventListener('click', () => closeWelcomePopup(true));
+    document.addEventListener('keydown', onPopupEsc);
+
+    welcomeModal.querySelector('#wp-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nameVal = (welcomeModal.querySelector('#wp-name').value || '').trim();
+      const emailVal = (welcomeModal.querySelector('#wp-email').value || '').trim();
+      const payload = {
+        name: nameVal,
+        email: emailVal || 'Not provided',
+        role: selectedRole || 'Guest',
+        context: 'Home Welcome Popup',
+      };
+      localStorage.setItem('visitorAuth', JSON.stringify(payload));
+      localStorage.setItem('visitorPopupDone', '1');
+      syncNavbarGreeting(true);
+
+      // Silently log to existing Formspree endpoint only if the user provided something
+      if (nameVal || emailVal || selectedRole) {
+        try {
+          fetch('https://formspree.io/f/xqejpvol', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              subject: 'New Portfolio Visitor',
+              name: nameVal || 'Anonymous',
+              email: emailVal || 'Not provided',
+              role: selectedRole || 'Unspecified',
+              _replyto: emailVal || 'visitor@kevenportfolio.com',
+            }),
+          }).catch(() => {});
+        } catch {}
+      }
+      closeWelcomePopup(true);
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     14. ECE Animated Interludes Between Every Section on /home
+     ------------------------------------------------------------------------ */
+  function injectEceDividers() {
+    if (!document.body.classList.contains('home-cinema-3d')) return;
+    const defs = [
+      {
+        after: 'home',
+        label: 'CH1 // 100 MHz OSCILLOSCOPE',
+        kind: 'scope',
+        html: `<svg viewBox="0 0 600 48" preserveAspectRatio="none" aria-hidden="true">
+          <path class="ece-wave" d="M0,24 Q25,4 50,24 T100,24 T150,24 T200,24 T250,24 T300,24 T350,24 T400,24 T450,24 T500,24 T550,24 T600,24"/>
+          <path class="ece-wave ece-wave-alt" d="M0,24 Q25,42 50,24 T100,24 T150,24 T200,24 T250,24 T300,24 T350,24 T400,24 T450,24 T500,24 T550,24 T600,24"/>
+        </svg>`,
+      },
+      {
+        after: 'about',
+        label: 'BUS // I²C · SPI · UART TRACE',
+        kind: 'bus',
+        html: `<div class="ece-bus-track" aria-hidden="true">
+          <span class="ece-via"></span><span class="ece-line"><i class="ece-pkt"></i><i class="ece-pkt p2"></i></span>
+          <span class="ece-node">IC</span><span class="ece-line"><i class="ece-pkt p3"></i></span><span class="ece-via"></span>
+        </div>`,
+      },
+      {
+        after: 'projects',
+        label: 'CLK // DIGITAL TIMING DIAGRAM',
+        kind: 'timing',
+        html: `<svg viewBox="0 0 600 48" preserveAspectRatio="none" aria-hidden="true">
+          <path class="ece-sq" d="M0,36 L40,36 L40,12 L80,12 L80,36 L120,36 L120,12 L160,12 L160,36 L200,36 L200,12 L240,12 L240,36 L280,36 L280,12 L320,12 L320,36 L360,36 L360,12 L400,12 L400,36 L440,36 L440,12 L480,12 L480,36 L520,36 L520,12 L560,12 L560,36 L600,36"/>
+        </svg>`,
+      },
+      {
+        after: 'skills',
+        label: 'VDD 1.8V // CMOS LOGIC GATE',
+        kind: 'cmos',
+        html: `<div class="ece-cmos-bar" aria-hidden="true">
+          <span class="ece-gate">AND</span><span class="ece-gate-wire"></span>
+          <span class="ece-gate">NAND</span><span class="ece-gate-wire"></span>
+          <span class="ece-gate">XOR</span><span class="ece-gate-wire"></span>
+          <span class="ece-gate">DFF</span>
+        </div>`,
+      },
+      {
+        after: 'education',
+        label: 'RF // 2.4 GHz SPECTRUM FFT',
+        kind: 'fft',
+        html: `<div class="ece-fft" aria-hidden="true">${'<i></i>'.repeat(18)}</div>`,
+      },
+      {
+        after: 'home-achievements',
+        label: 'RTL // VERILOG BITSTREAM LOCK',
+        kind: 'rtl',
+        html: `<div class="ece-rtl-strip" aria-hidden="true">
+          <span>01001011 01001101 // ALWAYS @(POSEDGE CLK) &bull; OUT &lt;= READY &bull; 10110010 01101110 &bull; 01001011 01001101 //</span>
+        </div>`,
+      },
+    ];
+
+    defs.forEach(({ after, label, kind, html }) => {
+      const sec = document.getElementById(after);
+      if (!sec || sec.nextElementSibling?.classList.contains('ece-bridge')) return;
+      const bridge = document.createElement('div');
+      bridge.className = `ece-bridge ece-kind-${kind}`;
+      bridge.setAttribute('aria-hidden', 'true');
+      bridge.innerHTML = `<span class="ece-label">${label}</span><div class="ece-anim">${html}</div>`;
+      sec.insertAdjacentElement('afterend', bridge);
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     15. Event Listeners & Init
      ------------------------------------------------------------------------ */
   window.addEventListener('resize', resizeCanvas, { passive: true });
   window.addEventListener('load', updateMaxScroll, { passive: true });
@@ -1067,13 +1367,21 @@
   resizeCanvas();
   applyActColor(defaultPageAct);
   injectEditorialDetails();
+  injectEceDividers();
   initActRail();
+  syncNavbarGreeting(false);
   scanCards();
   animateHydratedItems();
+
+  // Show the optional Welcome Popup once when landing on /home
+  if (document.body.classList.contains('home-cinema-3d') && localStorage.getItem('visitorPopupDone') !== '1') {
+    setTimeout(() => openWelcomePopup(false), 900);
+  }
 
   const mo = new MutationObserver(() => {
     scanCards();
     animateHydratedItems();
+    syncNavbarGreeting(false);
     updateMaxScroll();
   });
   mo.observe(document.body, { childList: true, subtree: true });

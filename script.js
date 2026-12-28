@@ -6,7 +6,8 @@
     const isPublicRoute = path === '/' || path.includes('index.html') || path.includes('auth.html') || path.includes('auth') || path.includes('admin') || path.includes('login') || path.startsWith('/api');
     
     if (!authData && !isPublicRoute) {
-        window.location.href = "/auth?redirect=" + encodeURIComponent(path);
+        // Default quietly to Guest so visitors land straight on /home with the optional popup
+        localStorage.setItem('visitorAuth', JSON.stringify({ role: 'Guest', name: '', email: '' }));
     }
     
     // Set global preloader text immediately on load if it exists
