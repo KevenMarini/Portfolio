@@ -6,7 +6,8 @@
     const isPublicRoute = path === '/' || path.includes('index.html') || path.includes('auth.html') || path.includes('auth') || path.includes('admin') || path.includes('login') || path.startsWith('/api');
     
     if (!authData && !isPublicRoute) {
-        window.location.href = "/auth?redirect=" + encodeURIComponent(path);
+        // Let visitors land directly on /home where the "Wanna say hi?" popup greets them
+        localStorage.setItem('visitorAuth', JSON.stringify({ role: 'Guest', name: '', email: '', context: '' }));
     }
 })();
 

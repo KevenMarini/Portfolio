@@ -1042,7 +1042,174 @@
   }
 
   /* ------------------------------------------------------------------------
-     13. Event Listeners & Init
+     13. "Wanna say hi?" Quick Popup + Live Top Navbar Greeting
+     ------------------------------------------------------------------------ */
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, (ch) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    }[ch]));
+  }
+
+  function getVisitorName() {
+    try {
+      const raw = localStorage.getItem('visitorAuth');
+      if (!raw) return 'Guest';
+      const parsed = JSON.parse(raw);
+      return parsed && parsed.name && parsed.name.trim() ? parsed.name.trim() : 'Guest';
+    } catch {
+      return 'Guest';
+    }
+  }
+
+  function syncNavbarGreeting(pulse) {
+    const name = getVisitorName();
+    document.querySelectorAll('.nav-right').forEach((navRight) => {
+      let greet = navRight.querySelector('.navbar-greeting');
+      if (!greet) {
+        greet = document.createElement('span');
+        greet.className = 'navbar-greeting';
+        greet.title = 'Click to say hi or update your name';
+        navRight.appendChild(greet);
+      }
+      greet.innerHTML = `Hi, ${escapeHtml(name)} <span style="font-size:1.1rem;">👋</span>`;
+      greet.style.cursor = 'pointer';
+      if (!greet.dataset.sayHiBound) {
+        greet.dataset.sayHiBound = '1';
+        greet.addEventListener('click', () => openSayHiPopup(true));
+      }
+      if (pulse) {
+        greet.classList.remove('greet-pulse');
+        void greet.offsetWidth;
+        greet.classList.add('greet-pulse');
+      }
+    });
+  }
+
+  let sayHiModal = null;
+  function closeSayHiPopup(markDone) {
+    if (markDone) localStorage.setItem('sayHiPopupDone', '1');
+    if (sayHiModal) {
+      sayHiModal.classList.remove('is-open');
+      setTimeout(() => {
+        if (sayHiModal) {
+          sayHiModal.remove();
+          sayHiModal = null;
+        }
+      }, 360);
+    }
+    document.removeEventListener('keydown', onSayHiEsc);
+  }
+
+  function onSayHiEsc(e) {
+    if (e.key === 'Escape') closeSayHiPopup(true);
+  }
+
+  function openSayHiPopup(forceOpen) {
+    if (sayHiModal || isIntro) return;
+    if (!forceOpen && localStorage.getItem('sayHiPopupDone') === '1') return;
+
+    let saved = { name: '', role: '', email: '', context: '' };
+    try {
+      const raw = JSON.parse(localStorage.getItem('visitorAuth') || '{}');
+      saved = {
+        name: raw.name || '',
+        role: raw.role && raw.role !== 'Guest' ? raw.role : '',
+        email: raw.email && raw.email !== 'Not provided' ? raw.email : '',
+        context: raw.context && raw.context !== 'Not provided' ? raw.context : '',
+      };
+    } catch {}
+
+    sayHiModal = document.createElement('div');
+    sayHiModal.id = 'say-hi-popup';
+    sayHiModal.setAttribute('role', 'dialog');
+    sayHiModal.setAttribute('aria-modal', 'true');
+    sayHiModal.setAttribute('aria-labelledby', 'sh-title');
+    sayHiModal.innerHTML = `
+      <div class="sh-card">
+        <button type="button" class="sh-close" id="sh-close" aria-label="Close popup">&times;</button>
+        <span class="sh-eyebrow">Quick intro &bull; All optional</span>
+        <h3 id="sh-title" class="sh-title">Wanna say <span>hi?</span></h3>
+        <p class="sh-sub">Drop your name so I can greet you properly up top — or skip anytime.</p>
+        <form id="sh-form" class="sh-form" novalidate>
+          <div class="sh-field">
+            <label for="sh-name">Your Name</label>
+            <input type="text" id="sh-name" placeholder="e.g., Arjun Kumar" value="${escapeHtml(saved.name)}" autocomplete="name">
+          </div>
+          <div class="sh-field">
+            <label for="sh-role">I am a</label>
+            <select id="sh-role">
+              <option value="">Select role (optional)</option>
+              <option value="Student" ${saved.role === 'Student' ? 'selected' : ''}>Student</option>
+              <option value="Professor" ${saved.role === 'Professor' ? 'selected' : ''}>Professor</option>
+              <option value="Recruiter" ${saved.role === 'Recruiter' ? 'selected' : ''}>Recruiter</option>
+              <option value="Other" ${saved.role === 'Other' ? 'selected' : ''}>Other</option>
+            </select>
+          </div>
+          <div class="sh-field">
+            <label for="sh-email">Email ID</label>
+            <input type="email" id="sh-email" placeholder="e.g., you@example.com" value="${escapeHtml(saved.email)}" autocomplete="email">
+          </div>
+          <div class="sh-field">
+            <label for="sh-inst">Institution / Company</label>
+            <input type="text" id="sh-inst" placeholder="e.g., VIT Vellore, Intel..." value="${escapeHtml(saved.context)}" autocomplete="organization">
+          </div>
+          <div class="sh-actions">
+            <button type="button" id="sh-skip" class="sh-btn-skip">Skip</button>
+            <button type="submit" class="sh-btn-submit">Say Hi ↗</button>
+          </div>
+        </form>
+      </div>
+    `;
+    document.body.appendChild(sayHiModal);
+    requestAnimationFrame(() => sayHiModal && sayHiModal.classList.add('is-open'));
+
+    sayHiModal.addEventListener('click', (e) => {
+      if (e.target === sayHiModal) closeSayHiPopup(true);
+    });
+    sayHiModal.querySelector('#sh-close').addEventListener('click', () => closeSayHiPopup(true));
+    sayHiModal.querySelector('#sh-skip').addEventListener('click', () => closeSayHiPopup(true));
+    document.addEventListener('keydown', onSayHiEsc);
+
+    sayHiModal.querySelector('#sh-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nameVal = (sayHiModal.querySelector('#sh-name').value || '').trim();
+      const roleVal = (sayHiModal.querySelector('#sh-role').value || '').trim();
+      const emailVal = (sayHiModal.querySelector('#sh-email').value || '').trim();
+      const instVal = (sayHiModal.querySelector('#sh-inst').value || '').trim();
+
+      const payload = {
+        name: nameVal,
+        role: roleVal || 'Guest',
+        email: emailVal || 'Not provided',
+        context: instVal || 'Not provided',
+      };
+      localStorage.setItem('visitorAuth', JSON.stringify(payload));
+      localStorage.setItem('sayHiPopupDone', '1');
+      syncNavbarGreeting(true);
+
+      // Silently send to existing Formspree endpoint only if the user filled at least one field
+      if (nameVal || roleVal || emailVal || instVal) {
+        try {
+          fetch('https://formspree.io/f/xqejpvol', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              subject: 'New Portfolio Visitor (Say Hi)',
+              name: nameVal || 'Anonymous',
+              role: roleVal || 'Unspecified',
+              email: emailVal || 'Not provided',
+              institution: instVal || 'Not provided',
+              _replyto: emailVal || 'visitor@kevenportfolio.com',
+            }),
+          }).catch(() => {});
+        } catch {}
+      }
+      closeSayHiPopup(true);
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     14. Event Listeners & Init
      ------------------------------------------------------------------------ */
   window.addEventListener('resize', resizeCanvas, { passive: true });
   window.addEventListener('load', updateMaxScroll, { passive: true });
@@ -1068,12 +1235,29 @@
   applyActColor(defaultPageAct);
   injectEditorialDetails();
   initActRail();
+  syncNavbarGreeting(false);
   scanCards();
   animateHydratedItems();
+
+  // Open the "Wanna say hi?" popup gently after the home loader clears (once per visitor)
+  if (document.querySelector('main > section.hero') && localStorage.getItem('sayHiPopupDone') !== '1') {
+    let openedOnce = false;
+    const triggerPopup = () => {
+      if (openedOnce) return;
+      openedOnce = true;
+      setTimeout(() => openSayHiPopup(false), 1150);
+    };
+    if (!document.getElementById('page-preloader-3d')) {
+      triggerPopup();
+    } else {
+      window.addEventListener('portfolio:loader-done', triggerPopup, { once: true });
+    }
+  }
 
   const mo = new MutationObserver(() => {
     scanCards();
     animateHydratedItems();
+    syncNavbarGreeting(false);
     updateMaxScroll();
   });
   mo.observe(document.body, { childList: true, subtree: true });
