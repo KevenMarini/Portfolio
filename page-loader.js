@@ -1,14 +1,8 @@
 /* ==========================================================================
-   PAGE LOADER 3D — Theme-matched obsidian cycling phrase overlay
-   Colors match each destination page's exact 3D act palette immediately:
-     Home / Contact  -> Warm Amber Gold   (#ffb45e)
-     About           -> Emerald           (#34d399)
-     Projects        -> Cobalt Blue       (#4f8eff)
-     Skills          -> Glacier Cyan      (#5bdcff)
-     Education       -> Terracotta Amber  (#f59e0b)
-     Achievements    -> Indigo            (#818cf8)
-     Certifications  -> Ice Blue/Platinum (#93c5fd)
-   Dismisses cleanly on 'portfolio:data-loaded' from fetchData()'s finally block.
+   PAGE LOADER 3D — Theme-matched 3D Gyro + Cube cycling phrase overlay
+   - Always shows "Welcome, Guest" until the visitor actually enters a name
+   - Dynamically colored to match each destination page's exact 3D act theme
+   - Dismisses cleanly on 'portfolio:data-loaded' from fetchData()'s finally block
    ========================================================================== */
 (function () {
   'use strict';
@@ -16,7 +10,6 @@
   var el = document.getElementById('page-preloader-3d');
   if (!el) return;
 
-  // Match destination page theme synchronously on millisecond 0
   var path = window.location.pathname.toLowerCase();
   var themes = [
     { match: 'about',       hex: '#34d399', rgb: '52, 211, 153',  label: 'ABOUT' },
@@ -40,22 +33,23 @@
   el.style.setProperty('--pl-accent', theme.hex);
   el.style.setProperty('--pl-rgb', theme.rgb);
   el.style.background =
-    'radial-gradient(ellipse 75% 65% at 50% 46%, rgba(' + theme.rgb + ', 0.14) 0%, #070709 68%)';
+    'radial-gradient(ellipse 78% 68% at 50% 45%, rgba(' + theme.rgb + ', 0.16) 0%, #070709 68%)';
 
   var msgEl = el.querySelector('.pl-msg');
   var subEl = el.querySelector('.pl-sub');
   if (subEl) subEl.textContent = 'LOADING ' + theme.label;
 
   var startTime = Date.now();
-  var MIN_SHOW_MS = 900;
+  var MIN_SHOW_MS = 1050;
   var MAX_WAIT_MS = 6000;
 
+  // Strictly remain "Guest" until a non-empty name is actually entered
   var visitorName = 'Guest';
   try {
     var raw = localStorage.getItem('visitorAuth');
     if (raw) {
       var parsed = JSON.parse(raw);
-      if (parsed && parsed.name && parsed.name.trim()) {
+      if (parsed && typeof parsed.name === 'string' && parsed.name.trim() !== '') {
         visitorName = parsed.name.trim();
       }
     }
@@ -96,7 +90,6 @@
     var wait = Math.max(0, MIN_SHOW_MS - elapsed);
     setTimeout(function () {
       el.classList.add('is-hidden');
-      // Trigger Hero entrance animation + announce loader closed for the "Wanna say hi?" popup
       var hero = document.querySelector('.hero');
       if (hero) {
         setTimeout(function () {

@@ -1239,19 +1239,23 @@
   scanCards();
   animateHydratedItems();
 
-  // Open the "Wanna say hi?" popup gently after the home loader clears (once per visitor)
+  // Show "Wanna say hi?" popup only AFTER the visitor scrolls past the main Hero section
   if (document.querySelector('main > section.hero') && localStorage.getItem('sayHiPopupDone') !== '1') {
     let openedOnce = false;
-    const triggerPopup = () => {
-      if (openedOnce) return;
-      openedOnce = true;
-      setTimeout(() => openSayHiPopup(false), 1150);
+    const onScrollPastHero = () => {
+      if (openedOnce || localStorage.getItem('sayHiPopupDone') === '1') {
+        window.removeEventListener('scroll', onScrollPastHero);
+        return;
+      }
+      const heroEl = document.querySelector('main > section.hero');
+      const threshold = heroEl ? Math.max(360, heroEl.offsetHeight * 0.68) : 500;
+      if (window.scrollY >= threshold) {
+        openedOnce = true;
+        window.removeEventListener('scroll', onScrollPastHero);
+        openSayHiPopup(false);
+      }
     };
-    if (!document.getElementById('page-preloader-3d')) {
-      triggerPopup();
-    } else {
-      window.addEventListener('portfolio:loader-done', triggerPopup, { once: true });
-    }
+    window.addEventListener('scroll', onScrollPastHero, { passive: true });
   }
 
   const mo = new MutationObserver(() => {
