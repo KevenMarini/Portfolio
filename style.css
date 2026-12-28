@@ -1952,16 +1952,26 @@ body.fx3d-active .navbar-greeting {
    EDITORIAL 4-FONT TYPOGRAPHY SYSTEM
    -------------------------------------------------------------------------- */
 body.fx3d-active .marker-eyebrow {
-  display: inline-block;
+  display: table;
   font-family: var(--font-marker);
   font-weight: 700;
   font-size: clamp(1.9rem, 3.6vw, 2.8rem);
   color: var(--act-accent);
   transform: rotate(-4deg);
+  transform-origin: left center;
   line-height: 1;
-  margin-bottom: 6px;
+  margin-top: 8px;
+  margin-bottom: 12px;
   position: relative;
   text-shadow: 0 6px 24px rgba(var(--act-rgb), 0.35);
+}
+
+@media (max-width: 1024px) {
+  body.fx3d-active .marker-eyebrow {
+    margin-left: auto;
+    margin-right: auto;
+    transform-origin: center center;
+  }
 }
 
 body.fx3d-active .marker-eyebrow::after {
@@ -1973,6 +1983,7 @@ body.fx3d-active .marker-eyebrow::after {
   border-radius: 999px;
   margin-top: 2px;
   transform: rotate(1.5deg);
+  transform-origin: left center;
   opacity: 0.85;
 }
 
@@ -2193,7 +2204,15 @@ body.fx3d-active .hero-badge {
   background: rgba(var(--act-rgb), 0.1);
   border: 1px solid rgba(var(--act-rgb), 0.35);
   color: var(--act-accent);
-  margin-bottom: 24px;
+  margin-bottom: 14px;
+  width: fit-content;
+}
+
+@media (max-width: 1024px) {
+  body.fx3d-active .hero-badge {
+    margin-left: auto;
+    margin-right: auto;
+  }
 }
 
 body.fx3d-active .hero-badge span {
@@ -2954,6 +2973,128 @@ body.fx3d-active .data-load-3d {
 @keyframes plPulse {
   0%, 100% { opacity: 0.45; }
   50% { opacity: 1; }
+}
+
+/* --------------------------------------------------------------------------
+   CINEMATIC STAGGERED HERO ENTRANCE ANIMATION (Plays as loader clears)
+   -------------------------------------------------------------------------- */
+body.fx3d-active .hero:not(.hero-entered) .hero-badge,
+body.fx3d-active .hero:not(.hero-entered) .marker-eyebrow,
+body.fx3d-active .hero:not(.hero-entered) h1,
+body.fx3d-active .hero:not(.hero-entered) .hero-sub,
+body.fx3d-active .hero:not(.hero-entered) .hero-contact,
+body.fx3d-active .hero:not(.hero-entered) .hero-cta,
+body.fx3d-active .hero:not(.hero-entered) .avatar-ring,
+body.fx3d-active .hero:not(.hero-entered) .avatar-badge {
+  opacity: 0;
+}
+
+body.fx3d-active .hero.hero-entered .hero-badge {
+  animation: heroRise 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
+}
+
+body.fx3d-active .hero.hero-entered .marker-eyebrow {
+  animation: markerSwingIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.22s both;
+}
+
+body.fx3d-active .hero.hero-entered .marker-eyebrow::after {
+  animation: markerLineDraw 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.55s both;
+}
+
+body.fx3d-active .hero.hero-entered h1 {
+  animation: heroTitle3D 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.38s both;
+}
+
+body.fx3d-active .hero.hero-entered h1 span {
+  animation: heroNameSweep 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.36s both;
+}
+
+body.fx3d-active .hero.hero-entered .hero-sub {
+  animation: heroRise 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.62s both;
+}
+
+body.fx3d-active .hero.hero-entered .hero-contact {
+  animation: heroRise 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.78s both;
+}
+
+body.fx3d-active .hero.hero-entered .hero-cta {
+  animation: heroRise 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.92s both;
+}
+
+body.fx3d-active .hero.hero-entered .avatar-ring {
+  animation: heroAvatarIn 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
+}
+
+body.fx3d-active .hero.hero-entered .avatar-badge {
+  animation: heroRise 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.88s both;
+}
+
+@keyframes heroRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes heroTitle3D {
+  from {
+    opacity: 0;
+    transform: perspective(900px) translate3d(0, 44px, -90px) rotateX(20deg) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(900px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+  }
+}
+
+@keyframes heroNameSweep {
+  from {
+    letter-spacing: 8px;
+    filter: blur(4px);
+    opacity: 0;
+  }
+  to {
+    letter-spacing: 1px;
+    filter: blur(0px);
+    opacity: 1;
+  }
+}
+
+@keyframes markerSwingIn {
+  from {
+    opacity: 0;
+    transform: translate3d(-22px, 12px, 0) rotate(-14deg) scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(-4deg) scale(1);
+  }
+}
+
+@keyframes markerLineDraw {
+  from {
+    transform: rotate(1.5deg) scaleX(0);
+    opacity: 0;
+  }
+  to {
+    transform: rotate(1.5deg) scaleX(1);
+    opacity: 0.85;
+  }
+}
+
+@keyframes heroAvatarIn {
+  from {
+    opacity: 0;
+    transform: scale(0.8) translate3d(0, 24px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
 }
 
 /* Disable second page preloader */

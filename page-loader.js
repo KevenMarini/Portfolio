@@ -61,6 +61,13 @@
     var wait = Math.max(0, MIN_SHOW_MS - elapsed);
     setTimeout(function () {
       el.classList.add('is-hidden');
+      // Kick off the staggered Hero display animation right as the loader fades away!
+      var hero = document.querySelector('.hero');
+      if (hero) {
+        setTimeout(function () {
+          hero.classList.add('hero-entered');
+        }, 120);
+      }
       setTimeout(function () {
         if (el.parentNode) el.parentNode.removeChild(el);
       }, 650);
