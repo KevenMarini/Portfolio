@@ -1807,15 +1807,25 @@ img.footer-logo-img {
   --font-body: 'DM Sans', 'Outfit', sans-serif;
 }
 
-/* Full-Viewport Persistent 3D Canvas */
+/* Full-Viewport Persistent 3D Canvas — sits ABOVE #070709 root background, BELOW content */
 #bg-3d-canvas {
   position: fixed;
   inset: 0;
   width: 100vw;
   height: 100vh;
-  z-index: -2;
+  z-index: 0;
   pointer-events: none;
   display: block;
+}
+
+/* Keep page content cleanly above #bg-3d-canvas */
+body.fx3d-active main,
+body.fx3d-active footer,
+body.fx3d-active .loading-screen,
+body.fx3d-active .visitor-terminal,
+body.fx3d-active #portfolio-content {
+  position: relative;
+  z-index: 1;
 }
 
 /* Fine Film-Grain Overlay */
@@ -1830,7 +1840,7 @@ img.footer-logo-img {
 }
 
 body.fx3d-active {
-  background-color: var(--cinema-bg);
+  background-color: transparent;
   background-image: radial-gradient(
     ellipse 85% 60% at 50% 0%,
     rgba(var(--act-rgb), 0.12),
@@ -2039,12 +2049,12 @@ body.fx3d-active main > section > *:not(.ghost-num-3d):not(.hero-scroll-cue) {
    INTRO SCREEN (index.html) & AUTH TERMINAL (auth.html)
    -------------------------------------------------------------------------- */
 body.fx3d-active.intro-mode {
-  background-color: #070709;
+  background-color: transparent;
   background-image: radial-gradient(
     ellipse 95% 85% at 50% 48%,
     rgba(255, 180, 94, 0.1) 0%,
     rgba(255, 180, 94, 0.03) 45%,
-    #070709 85%
+    transparent 85%
   );
 }
 
