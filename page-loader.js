@@ -43,20 +43,20 @@
   var MIN_SHOW_MS = 1050;
   var MAX_WAIT_MS = 6000;
 
-  // Strictly remain "Guest" until a non-empty name is actually entered
-  var visitorName = 'Guest';
+  // Show "Page Loading..." initially (or "Welcome, <Name>" only once they enter a name)
+  var firstMsg = 'Page Loading...';
   try {
     var raw = localStorage.getItem('visitorAuth');
     if (raw) {
       var parsed = JSON.parse(raw);
       if (parsed && typeof parsed.name === 'string' && parsed.name.trim() !== '') {
-        visitorName = parsed.name.trim();
+        firstMsg = 'Welcome, ' + parsed.name.trim();
       }
     }
   } catch (e) {}
 
   var messages = [
-    'Welcome, ' + visitorName,
+    firstMsg,
     'Just a min...',
     'Setting up your experience...',
     'Loading ' + theme.label.toLowerCase() + '...',
