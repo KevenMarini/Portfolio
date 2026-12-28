@@ -2063,8 +2063,8 @@ body.fx3d-active.intro-mode {
   background-color: transparent;
   background-image: radial-gradient(
     ellipse 95% 85% at 50% 48%,
-    rgba(255, 180, 94, 0.1) 0%,
-    rgba(255, 180, 94, 0.03) 45%,
+    rgba(56, 189, 248, 0.14) 0%,
+    rgba(129, 140, 248, 0.05) 45%,
     transparent 85%
   );
 }
@@ -2080,10 +2080,10 @@ body.fx3d-active .loading-screen .name {
   letter-spacing: 3px;
   line-height: 0.95;
   text-transform: uppercase;
-  background: linear-gradient(180deg, #fff6e6 0%, #ffb45e 58%, #9e5f1e 100%);
+  background: linear-gradient(180deg, #f0f9ff 0%, #38bdf8 58%, #4f46e5 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 18px 40px rgba(255, 180, 94, 0.25));
+  filter: drop-shadow(0 18px 40px rgba(56, 189, 248, 0.3));
 }
 
 body.fx3d-active .loading-bar-container {
@@ -2094,8 +2094,8 @@ body.fx3d-active .loading-bar-container {
 }
 
 body.fx3d-active .loading-bar {
-  background: linear-gradient(90deg, #ffb45e, #ffd89b);
-  box-shadow: 0 0 18px rgba(255, 180, 94, 0.7);
+  background: linear-gradient(90deg, #38bdf8, #818cf8);
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.75);
 }
 
 body.fx3d-active #main-content {
@@ -2904,7 +2904,7 @@ body.fx3d-active .data-load-3d {
   gap: 20px;
   padding: 24px;
   background:
-    radial-gradient(ellipse 75% 65% at 50% 46%, rgba(255, 180, 94, 0.11) 0%, #070709 68%);
+    radial-gradient(ellipse 75% 65% at 50% 46%, rgba(56, 189, 248, 0.14) 0%, #070709 68%);
   transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.6s ease;
 }
 
@@ -2929,7 +2929,7 @@ body.fx3d-active .data-load-3d {
   position: absolute;
   inset: -18px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(var(--pl-rgb, 255, 180, 94), 0.28) 0%, transparent 68%);
+  background: radial-gradient(circle, rgba(var(--pl-rgb, 56, 189, 248), 0.28) 0%, transparent 68%);
   animation: plAura 2.4s ease-in-out infinite;
   pointer-events: none;
 }
@@ -2937,29 +2937,29 @@ body.fx3d-active .data-load-3d {
 .pl-orbit {
   position: absolute;
   border-radius: 50%;
-  border: 1.5px solid rgba(var(--pl-rgb, 255, 180, 94), 0.55);
-  box-shadow: 0 0 18px rgba(var(--pl-rgb, 255, 180, 94), 0.28);
+  border: 1.5px solid rgba(var(--pl-rgb, 56, 189, 248), 0.55);
+  box-shadow: 0 0 18px rgba(var(--pl-rgb, 56, 189, 248), 0.28);
   pointer-events: none;
 }
 
 .pl-orbit.o1 {
   inset: 0;
   border-top-color: #ffffff;
-  border-right-color: var(--pl-accent, #ffb45e);
+  border-right-color: var(--pl-accent, #38bdf8);
   animation: plOrbit1 2.2s linear infinite;
 }
 
 .pl-orbit.o2 {
   inset: 12px;
   border-style: dashed;
-  border-color: rgba(var(--pl-rgb, 255, 180, 94), 0.45);
+  border-color: rgba(var(--pl-rgb, 56, 189, 248), 0.45);
   animation: plOrbit2 2.9s linear infinite reverse;
 }
 
 .pl-orbit.o3 {
   inset: 26px;
   border-color: rgba(255, 255, 255, 0.25);
-  border-bottom-color: var(--pl-accent, #ffb45e);
+  border-bottom-color: var(--pl-accent, #38bdf8);
   animation: plOrbit3 3.4s linear infinite;
 }
 
@@ -2974,9 +2974,9 @@ body.fx3d-active .data-load-3d {
 .pl-cube span {
   position: absolute;
   inset: 0;
-  border: 1.5px solid rgba(var(--pl-rgb, 255, 180, 94), 0.72);
-  background: rgba(var(--pl-rgb, 255, 180, 94), 0.08);
-  box-shadow: inset 0 0 14px rgba(var(--pl-rgb, 255, 180, 94), 0.25);
+  border: 1.5px solid rgba(var(--pl-rgb, 56, 189, 248), 0.72);
+  background: rgba(var(--pl-rgb, 56, 189, 248), 0.08);
+  box-shadow: inset 0 0 14px rgba(var(--pl-rgb, 56, 189, 248), 0.25);
 }
 
 .pl-cube .f1 { transform: translateZ(22px); }
@@ -2991,8 +2991,8 @@ body.fx3d-active .data-load-3d {
   font-family: var(--font-display);
   font-size: 1.35rem;
   letter-spacing: 2px;
-  color: var(--pl-accent, #ffb45e);
-  text-shadow: 0 0 18px rgba(var(--pl-rgb, 255, 180, 94), 0.65);
+  color: var(--pl-accent, #38bdf8);
+  text-shadow: 0 0 18px rgba(var(--pl-rgb, 56, 189, 248), 0.65);
   pointer-events: none;
 }
 
@@ -3013,8 +3013,8 @@ body.fx3d-active .data-load-3d {
   width: 45%;
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, transparent, var(--pl-accent, #ffb45e), #fff, transparent);
-  box-shadow: 0 0 14px var(--pl-accent, #ffb45e);
+  background: linear-gradient(90deg, transparent, var(--pl-accent, #38bdf8), #fff, transparent);
+  box-shadow: 0 0 14px var(--pl-accent, #38bdf8);
   animation: plBarSweep 1.35s ease-in-out infinite;
 }
 
@@ -3068,7 +3068,7 @@ body.fx3d-active .data-load-3d {
   font-family: var(--font-mono);
   font-size: 0.7rem;
   letter-spacing: 3px;
-  color: var(--pl-accent, #ffb45e);
+  color: var(--pl-accent, #38bdf8);
   opacity: 0.85;
   text-transform: uppercase;
   animation: plPulse 1.5s ease-in-out infinite;

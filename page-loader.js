@@ -15,14 +15,14 @@
     { match: 'about',       hex: '#34d399', rgb: '52, 211, 153',  label: 'ABOUT' },
     { match: 'project',     hex: '#4f8eff', rgb: '79, 142, 255',  label: 'PROJECTS' },
     { match: 'skill',       hex: '#5bdcff', rgb: '91, 220, 255',  label: 'TOOLKIT' },
-    { match: 'education',   hex: '#f59e0b', rgb: '245, 158, 11',  label: 'ACADEMICS' },
+    { match: 'education',   hex: '#2dd4bf', rgb: '45, 212, 191',  label: 'ACADEMICS' },
     { match: 'achievement', hex: '#818cf8', rgb: '129, 140, 248', label: 'ACHIEVEMENTS' },
     { match: 'announc',     hex: '#818cf8', rgb: '129, 140, 248', label: 'ANNOUNCEMENTS' },
     { match: 'certif',      hex: '#93c5fd', rgb: '147, 197, 253', label: 'CREDENTIALS' },
     { match: 'resume',      hex: '#93c5fd', rgb: '147, 197, 253', label: 'RESUME' },
-    { match: 'contact',     hex: '#ffb45e', rgb: '255, 180, 94',  label: 'CONTACT' },
+    { match: 'contact',     hex: '#38bdf8', rgb: '56, 189, 248',  label: 'CONTACT' },
   ];
-  var theme = { hex: '#ffb45e', rgb: '255, 180, 94', label: 'PORTFOLIO' };
+  var theme = { hex: '#38bdf8', rgb: '56, 189, 248', label: 'PORTFOLIO' };
   for (var i = 0; i < themes.length; i++) {
     if (path.indexOf(themes[i].match) !== -1) {
       theme = themes[i];
