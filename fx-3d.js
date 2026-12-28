@@ -1065,13 +1065,19 @@
     const name = getVisitorName();
     document.querySelectorAll('.nav-right').forEach((navRight) => {
       let greet = navRight.querySelector('.navbar-greeting');
+      let created = false;
       if (!greet) {
         greet = document.createElement('span');
         greet.className = 'navbar-greeting';
         greet.title = 'Click to say hi or update your name';
         navRight.appendChild(greet);
+        created = true;
       }
-      greet.innerHTML = `Hi, ${escapeHtml(name)} <span style="font-size:1.1rem;">👋</span>`;
+      // Only mutate innerHTML when the name actually changes (prevents MutationObserver infinite loop!)
+      if (created || greet.dataset.currentName !== name) {
+        greet.dataset.currentName = name;
+        greet.innerHTML = `Hi, ${escapeHtml(name)} <span style="font-size:1.1rem;">👋</span>`;
+      }
       greet.style.cursor = 'pointer';
       if (!greet.dataset.sayHiBound) {
         greet.dataset.sayHiBound = '1';
@@ -1258,11 +1264,18 @@
     window.addEventListener('scroll', onScrollPastHero, { passive: true });
   }
 
+  // Debounced MutationObserver so DOM hydration never stalls or loops the main thread
+  let moScheduled = false;
   const mo = new MutationObserver(() => {
-    scanCards();
-    animateHydratedItems();
-    syncNavbarGreeting(false);
-    updateMaxScroll();
+    if (moScheduled) return;
+    moScheduled = true;
+    requestAnimationFrame(() => {
+      moScheduled = false;
+      scanCards();
+      animateHydratedItems();
+      syncNavbarGreeting(false);
+      updateMaxScroll();
+    });
   });
   mo.observe(document.body, { childList: true, subtree: true });
 
